@@ -376,4 +376,48 @@
   }
 
   function resetDemo() {
-    document.getElementById('delayAlert').classList.remov
+    document.getElementById('delayAlert').classList.remove('show');
+    document.getElementById('cabPlate').textContent = 'TN 09 CD 4821';
+    document.getElementById('driverBonus').textContent = '₹1,500';
+    document.getElementById('driverBonus').style.color = 'var(--gold)';
+    document.getElementById('opsHealth').textContent = '99.2% SLA Healthy';
+    document.getElementById('opsHealth').className = 'pill';
+    document.getElementById('breachCount').textContent = '0';
+    showToast('↺ Simulation reset.');
+  }
+
+  function toggleLang() {
+    isTamil = !isTamil;
+    document.getElementById('langBtn').textContent = isTamil ? 'English' : 'தமிழ்';
+    document.getElementById('subtitle').textContent = isTamil ? 'சென்னை AI 4 & 7-சீட்டர் ஆபீஸ் கார்' : 'Chennai AI 4 & 7-Seater Office Cab';
+    document.getElementById('tabRider').textContent = isTamil ? 'பயணி (Rider)' : 'Rider App';
+    document.getElementById('tabDriver').textContent = isTamil ? 'ஓட்டுநர் (Driver)' : 'Driver App';
+    document.getElementById('tabOps').textContent = isTamil ? 'கட்டுப்பாட்டு அறை' : 'Chennai Ops';
+    document.getElementById('corridorHeading').textContent = isTamil ? '1. சென்னை வழித்தடத்தைத் தேர்ந்தெடுக்கவும்' : '1. Select Chennai Daily Corridor';
+  }
+
+  function playTamilAudio(role) {
+    const text = role === 'rider'
+      ? 'வணக்கம் சென்னை! தினமும் ஆபீஸ் மற்றும் கல்லூரி செல்ல பைக் சிரமம் வேண்டாம். ஸ்மார்ட் ரைடு ஏசி காரில் உங்கள் இருக்கையை முன்பதிவு செய்யுங்கள்.'
+      : 'வணக்கம் ஓட்டுநர் நண்பர்களே! ஸ்மார்ட் ரைடு மூலம் மாதம் பதினைந்தாயிரம் முதல் இருபதாயிரம் ரூபாய் வரை நிலையான வருமானம் பெறுங்கள். மதிய நேரத்தில் ஓலா ஊபர் ஓட்டிக்கொள்ளலாம்.';
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ta-IN';
+      window.speechSynthesis.speak(u);
+      showToast('🔊 Playing Tamil Voice Announcement...');
+    } else {
+      showToast(text);
+    }
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+  }
+
+  updateFare();
+</script>
+</body>
+</html>
