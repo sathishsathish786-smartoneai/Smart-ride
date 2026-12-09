@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Smart Ride Chennai — Daily AC Office Cab Pool</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#06b6d4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #0f172a;
+      --card-alt: #162038;
+      --border: #1e293b;
+      --cyan: #06b6d4;
+      --cyan-glow: rgba(6, 182, 212, 0.22);
+      --gold: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 84px; }
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(7, 11, 20, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-badge {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan), var(--gold));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; color: #070b14; font-size: 16px;
+    }
+    .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: 0.3px; }
+    .brand span { font-size: 11px; color: var(--cyan); display: block; font-weight: 600; }
+    .lang-btn {
+      background: var(--card-alt); border: 1px solid var(--cyan); color: var(--cyan);
+      padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .nav-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      padding: 10px 14px; background: var(--card); border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 8px 4px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--cyan-glow); border-color: var(--cyan); color: var(--text);
+    }
+    .container { padding: 14px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 14px;
+    }
+    .card-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .pill {
+      font-size: 10px; padding: 3px 8px; border-radius: 12px; font-weight: 700;
+      background: rgba(16, 185, 129, 0.16); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .pill.gold { background: rgba(245, 158, 11, 0.16); color: var(--gold); border-color: rgba(245, 158, 11, 0.35); }
+    .pill.red { background: rgba(239, 68, 68, 0.16); color: var(--red); border-color: rgba(239, 68, 68, 0.35); }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    select, input {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 10px;
+    }
+    .cab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .cab-option {
+      background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 10px; cursor: pointer; text-align: left; color: var(--text);
+    }
+    .cab-option.selected { border-color: var(--cyan); background: var(--cyan-glow); }
+    .cab-option strong { display: block; font-size: 13px; margin-bottom: 2px; }
+    .cab-option small { color: var(--muted); font-size: 11px; display: block; }
+    .price-box {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.14), rgba(245, 158, 11, 0.12));
+      border: 1px solid rgba(6, 182, 212, 0.4); border-radius: 14px; padding: 12px; margin-bottom: 12px;
+    }
+    .price-main { display: flex; justify-content: space-between; align-items: baseline; }
+    .price-main h2 { font-size: 26px; color: var(--gold); font-weight: 900; }
+    .price-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 11px; }
+    .btn {
+      width: 100%; padding: 12px; border-radius: 12px; border: none;
+      font-weight: 800; font-size: 13px; cursor: pointer; margin-bottom: 8px;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--cyan), #0284c7); color: #04101a; }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), #d97706); color: #04101a; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); border: 1px solid var(--red); color: #fca5a5; }
+    .alert-banner {
+      display: none; background: rgba(239, 68, 68, 0.16); border: 1px solid var(--red);
+      border-radius: 12px; padding: 12px; margin-bottom: 12px; font-size: 12px;
+    }
+    .alert-banner.show { display: block; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .stat { background: var(--bg); padding: 10px 8px; border-radius: 10px; text-align: center; border: 1px solid var(--border); }
+    .stat strong { display: block; font-size: 15px; color: var(--cyan); }
+    .stat span { font-size: 10px; color: var(--muted); }
+    .route-stops { font-size: 12px; color: var(--muted); line-height: 1.6; background: var(--bg); padding: 10px; border-radius: 10px; margin-bottom: 10px; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; border: 1px solid var(--cyan); color: var(--text);
+      padding: 10px 16px; border-radius: 24px; font-size: 12px; font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6); display: none; z-index: 100; max-width: 90%; text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo-badge">SR</div>
+    <div>
+      <h1>Smart Ride</h1>
+      <span id="subtitle">Chennai AI 4 & 7-Seater Office Cab</span>
+    </div>
+  </div>
+  <button class="lang-btn" onclick="toggleLang()" id="langBtn">தமிழ்</button>
+</header>
+
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="switchTab('rider', this)" id="tabRider">Rider App</button>
+  <button class="tab-btn" onclick="switchTab('driver', this)" id="tabDriver">Driver App</button>
+  <button class="tab-btn" onclick="switchTab('ops', this)" id="tabOps">Chennai Ops</button>
+</div>
+
+<div class="container">
+
+  <!-- RIDER APP -->
+  <div id="rider" class="section active">
+    <div id="delayAlert" class="alert-banner">
+      <strong>⚠️ T-45 Koyambedu Traffic Alert:</strong> Assigned cab is delayed near Koyambedu. Stay inside office/home — Standby cab or <strong>₹150 Auto/Cab Voucher</strong> unlocked!
+      <button class="btn btn-gold" style="margin-top:8px;margin-bottom:0;" onclick="showToast('₹150 Instant Ola/Uber Voucher Credited!')">Claim ₹150 Fallback Voucher</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span id="corridorHeading">1. Select Chennai Daily Corridor</span>
+        <span class="pill">10 Routes Live</span>
+      </div>
+      <label id="corridorLabel">Morning & Evening Office / College Route</label>
+      <select id="corridorSelect" onchange="updateFare()">
+        <option value="0">1. GST Spine: Zoho Estancia → Tambaram → Guindy → Parrys (34 km)</option>
+        <option value="1">2. North IT Spine: Red Hills → Ambattur → Koyambedu → Taramani IT (28 km)</option>
+        <option value="2">3. OMR Expressway: Siruseri SIPCOT → Sholinganallur → Taramani (22 km)</option>
+        <option value="3">4. Tambaram–OMR Link: Tambaram East → Medavakkam → Velachery → Taramani (19 km)</option>
+        <option value="4">5. West IT Belt: Avadi → Poonamallee → DLF Porur → Guindy (24 km)</option>
+        <option value="5">6. Industrial–College: Ambattur OT → Anna Nagar → Nungambakkam → Mylapore (21 km)</option>
+        <option value="6">7. Govt & High Court: Thiruvottiyur → Royapuram → Parrys HC → Secretariat (15 km)</option>
+        <option value="7">8. Inner Ring Road: Madhavaram → Perambur → Koyambedu → Vadapalani → Guindy (23 km)</option>
+        <option value="8">9. ECR Coastal: Uthandi → Injambakkam → Thiruvanmiyur → Adyar → T. Nagar (18 km)</option>
+        <option value="9">10. Metro Feeder Short Hop: Guindy Metro → Velachery → Kamakshi Hospital (7 km)</option>
+      </select>
+
+      <div class="route-stops" id="routeStops">
+        <strong>Hubs:</strong> Zoho Estancia Gate → Guduvanchery → Tambaram → Pallavaram → Guindy → Parrys
+      </div>
+
+      <label id="shiftLabel">Shift Arrival / Return Window</label>
+      <select id="shiftSelect">
+        <option>Morning 9:00 AM Arrival • Evening 6:00 PM Return</option>
+        <option>Morning 9:30 AM Arrival • Evening 6:30 PM Return</option>
+        <option>Morning 10:00 AM Arrival • Evening 7:00 PM Return</option>
+        <option>College Shift: 8:30 AM Arrival • 4:30 PM Return</option>
+      </select>
+
+      <label>Choose Dedicated AC Cab Seat</label>
+      <div class="cab-grid">
+        <button class="cab-option selected" id="opt4" onclick="selectCab(4)">
+          <strong>4-Seater AC Sedan</strong>
+          <small>Dzire / Etios • Max 4 Riders</small>
+        </button>
+        <button class="cab-option" id="opt7" onclick="selectCab(7)">
+          <strong>7-Seater AC SUV</strong>
+          <small>Ertiga / Innova • ~11% Off</small>
+        </button>
+      </div>
+
+      <div class="price-box">
+        <div class="price-main">
+          <div>
+            <small style="color:var(--muted);font-size:11px;">Dynamic Distance + Peak Duration Fare</small>
+            <h2 id="perRideFare">₹182 <span style="font-size:12px;color:var(--text);font-weight:600;">/ ride</span></h2>
+          </div>
+          <span class="pill gold" id="distBadge">34 km • 80m</span>
+        </div>
+        <div class="price-sub">
+          <div>5-Day Trial (10 Rides): <strong id="trialFare" style="color:var(--cyan);">₹1,820</strong></div>
+          <div>22-Day Pass (44 Rides): <strong id="monthFare" style="color:var(--green);">₹8,008</strong></div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="runAiMatch()">Run AI 4/7-Seater Cluster Match</button>
+      <button class="btn btn-outline" onclick="playTamilAudio('rider')">🔊 Play Tamil Voice Promo (தமிழ்)</button>
+    </div>
+
+    <div class="card" id="matchCard">
+      <div class="card-title">
+        <span>Active Pass & Boarding PIN</span>
+        <span class="pill" id="passStatus">ACTIVE • 22 DAYS</span>
+      </div>
+      <div class="stats-row">
+        <div class="stat"><strong id="boardingPin">4829</strong><span>4-Digit PIN</span></div>
+        <div class="stat"><strong id="cabPlate">TN 09 CD 4821</strong><span>Yellow-Board AC</span></div>
+        <div class="stat"><strong id="validDays">22 Days</strong><span>Remaining</span></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn btn-outline" style="margin:0;" onclick="pauseRide()">⏸ Pause Tomorrow (+1d)</button>
+        <button class="btn btn-danger" style="margin:0;" onclick="showToast('🚨 SOS Alert Sent to Chennai Control Room & Emergency Contact!')">🚨 Live SOS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRIVER APP -->
+  <div id="driver" class="section">
+    <div class="card">
+      <div class="card-title">
+        <span>Driver Partner Console</span>
+        <span class="pill">MVAG 2025 Verified</span>
+      </div>
+      <div class="stats-row">
+        <div class="stat"><strong id="driverBase">₹15,000</strong><span>Monthly Base</span></div>
+        <div class="stat"><strong id="driverExtra">+₹4,950</strong><span>Extra-Km Topup</span></div>
+        <div class="stat"><strong id="driverBonus" style="color:var(--gold);">₹1,500</strong><span>On-Time Bonus</span></div>
+      </div>
+      <div class="route-stops">
+        <strong>Total Guaranteed Monthly Payout: <span id="driverTotal" style="color:var(--green);font-size:14px;">₹21,450</span></strong><br/>
+        • Free Window: <strong>10:30 AM – 4:45 PM</strong> (100% free for Ola/Uber)<br/>
+        • T-45 Geofence Rule: Must be within 5 km of hub 45 mins prior.
+      </div>
+
+      <label>Verify Rider Boarding PIN (Test PIN: 4829)</label>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:8px;">
+        <input type="number" id="pinInput" placeholder="Enter 4-digit PIN" style="margin:0;" />
+        <button class="btn btn-primary" style="margin:0;" onclick="verifyPin()">Verify</button>
+      </div>
+
+      <button class="btn btn-outline" onclick="playTamilAudio('driver')">🔊 Play Driver Tamil Instructions</button>
+      <button class="btn btn-danger" onclick="triggerDelay()">⚠️ Simulate Koyambedu Traffic Delay (T-45 Breach)</button>
+    </div>
+  </div>
+
+  <!-- CHENNAI OPS -->
+  <div id="ops" class="section">
+    <div class="card">
+      <div class="card-title">
+        <span>Chennai Control Tower</span>
+        <span class="pill" id="opsHealth">99.2% SLA Healthy</span>
+      </div>
+      <div class="stats-row">
+        <div class="stat"><strong>10</strong><span>Chennai Routes</span></div>
+        <div class="stat"><strong>42</strong><span>Active AC Cabs</span></div>
+        <div class="stat"><strong id="breachCount">0</strong><span>T-45 Alerts</span></div>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+        Monitors T-45 driver geofence lock-in across GST, OMR, Red Hills, Ambattur & Porur. If a driver is delayed on an afternoon Ola/Uber trip, dispatch a standby buffer cab below:
+      </p>
+      <button class="btn btn-gold" onclick="hotSwapCab()">🔄 Hot-Swap Standby Buffer Cab</button>
+      <button class="btn btn-outline" onclick="resetDemo()">↺ Reset Simulation</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const routes = [
+    { name: "Zoho Estancia → Tambaram → Guindy → Parrys", km: 34, mins: 80, hubs: "Zoho Estancia Gate → Guduvanchery → Tambaram → Pallavaram → Guindy → Parrys" },
+    { name: "Red Hills → Ambattur → Koyambedu → Taramani IT", km: 28, mins: 68, hubs: "Red Hills Depot → Puzhal → Ambattur → Koyambedu → Guindy → Taramani TIDEL" },
+    { name: "Siruseri SIPCOT → Sholinganallur → Taramani", km: 22, mins: 52, hubs: "Siruseri IT Park → Navalur → Sholinganallur → Perungudi → Taramani" },
+    { name: "Tambaram East → Medavakkam → Velachery → Taramani", km: 19, mins: 48, hubs: "Tambaram East → Camp Road → Medavakkam → Pallikaranai → Velachery → Taramani" },
+    { name: "Avadi → Poonamallee → DLF Porur → Guindy", km: 24, mins: 58, hubs: "Avadi → Poonamallee → Kattupakkam → DLF IT Park Porur → Manapakkam → Guindy" },
+    { name: "Ambattur OT → Anna Nagar → Nungambakkam → Mylapore", km: 21, mins: 55, hubs: "Ambattur OT → Padi → Anna Nagar → Chetpet → Nungambakkam → Mylapore" },
+    { name: "Thiruvottiyur → Royapuram → Parrys HC → Secretariat", km: 15, mins: 42, hubs: "Thiruvottiyur → Tondiarpet → Royapuram → Parrys High Court → Secretariat → Egmore" },
+    { name: "Madhavaram → Perambur → Koyambedu → Guindy", km: 23, mins: 56, hubs: "Madhavaram → Perambur → Anna Nagar West → Koyambedu → Vadapalani → Guindy" },
+    { name: "Uthandi → Thiruvanmiyur → Adyar → T. Nagar", km: 18, mins: 45, hubs: "Uthandi → Injambakkam → Thiruvanmiyur → Adyar → Kotturpuram → T. Nagar" },
+    { name: "Guindy Metro → Velachery → Kamakshi Hospital", km: 7, mins: 22, hubs: "Guindy Metro → Checkpost → Velachery Bypass → Pallikaranai Kamakshi Hospital" }
+  ];
+
+  let selectedSeats = 4;
+  let remainingDays = 22;
+  let isTamil = false;
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 3200);
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function selectCab(seats) {
+    selectedSeats = seats;
+    document.getElementById('opt4').classList.toggle('selected', seats === 4);
+    document.getElementById('opt7').classList.toggle('selected', seats === 7);
+    updateFare();
+  }
+
+  function updateFare() {
+    const idx = parseInt(document.getElementById('corridorSelect').value, 10);
+    const r = routes[idx];
+    document.getElementById('routeStops').innerHTML = `<strong>Hubs:</strong> ${r.hubs}`;
+    document.getElementById('distBadge').textContent = `${r.km} km • ${r.mins}m`;
+
+    let fare4 = Math.round(25 + (r.km * 3.5) + (r.mins * 0.45));
+    let fare = selectedSeats === 4 ? fare4 : Math.round(fare4 * 0.89);
+
+    document.getElementById('perRideFare').innerHTML = `₹${fare} <span style="font-size:12px;color:var(--text);font-weight:600;">/ ride</span>`;
+    document.getElementById('trialFare').textContent = `₹${(fare * 10).toLocaleString('en-IN')}`;
+    document.getElementById('monthFare').textContent = `₹${(fare * 44).toLocaleString('en-IN')}`;
+
+    const base = selectedSeats === 4 ? 15000 : 20000;
+    const rate = selectedSeats === 4 ? 9 : 11;
+    const dailyRoundKm = r.km * 2;
+    const extraKm = Math.max(0, dailyRoundKm - 30);
+    const extraPay = extraKm * rate * 22;
+    const bonus = 1500;
+
+    document.getElementById('driverBase').textContent = `₹${base.toLocaleString('en-IN')}`;
+    document.getElementById('driverExtra').textContent = `+₹${extraPay.toLocaleString('en-IN')}`;
+    document.getElementById('driverTotal').textContent = `₹${(base + extraPay + bonus).toLocaleString('en-IN')}`;
+  }
+
+  function runAiMatch() {
+    showToast(`✅ AI Matched ${selectedSeats}-Seater AC Cab! Seat Locked.`);
+  }
+
+  function pauseRide() {
+    remainingDays += 1;
+    document.getElementById('validDays').textContent = `${remainingDays} Days`;
+    document.getElementById('passStatus').textContent = `PAUSED • +1 DAY ADDED`;
+    showToast('⏸ Tomorrow ride paused! Pass validity extended by +1 day.');
+  }
+
+  function verifyPin() {
+    const val = document.getElementById('pinInput').value.trim();
+    if (val === '4829') {
+      showToast('✅ PIN 4829 Verified! Rider Boarded On-Time.');
+    } else {
+      showToast('❌ Invalid PIN. Try test PIN 4829.');
+    }
+  }
+
+  function triggerDelay() {
+    document.getElementById('delayAlert').classList.add('show');
+    document.getElementById('driverBonus').textContent = '₹0 (Forfeited)';
+    document.getElementById('driverBonus').style.color = 'var(--red)';
+    document.getElementById('opsHealth').textContent = '⚠️ T-45 Breach Active';
+    document.getElementById('opsHealth').className = 'pill red';
+    document.getElementById('breachCount').textContent = '1';
+    showToast('⚠️ T-45 Delay Alert sent to Rider & Chennai Ops!');
+  }
+
+  function hotSwapCab() {
+    document.getElementById('cabPlate').textContent = 'TN 01 AB 9912';
+    document.getElementById('delayAlert').classList.remove('show');
+    document.getElementById('opsHealth').textContent = '✅ Standby Cab Dispatched';
+    document.getElementById('opsHealth').className = 'pill';
+    showToast('🔄 Standby Cab TN 01 AB 9912 assigned! Rider notified.');
+  }
+
+  function resetDemo() {
+    document.getElementById('delayAlert').classList.remov
