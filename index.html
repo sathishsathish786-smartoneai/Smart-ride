@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Smart Ride — Daily AC Office & College Cab Pool</title>
+  <title>Smart Ride — Next-Gen AI Office & College AC Cab Pool</title>
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#06b6d4">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <style>
     :root {
-      --bg: #070b14;
-      --card: #0f172a;
-      --card-alt: #162038;
-      --border: #1e293b;
+      --bg: #040711;
+      --card: rgba(15, 23, 42, 0.78);
+      --card-solid: #0f172a;
+      --border: rgba(56, 189, 248, 0.22);
       --cyan: #06b6d4;
-      --cyan-glow: rgba(6, 182, 212, 0.22);
+      --cyan-bright: #38bdf8;
+      --purple: #8b5cf6;
       --gold: #f59e0b;
       --green: #10b981;
       --red: #ef4444;
@@ -24,138 +25,203 @@
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 90px; }
+    body {
+      background: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(6, 182, 212, 0.18) 0%, transparent 38%),
+        radial-gradient(circle at 88% 22%, rgba(139, 92, 246, 0.16) 0%, transparent 40%),
+        radial-gradient(circle at 50% 92%, rgba(245, 158, 11, 0.12) 0%, transparent 42%);
+      color: var(--text); max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 92px;
+      overflow-x: hidden;
+    }
     header {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(7, 11, 20, 0.94); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border); padding: 10px 14px;
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(4, 7, 17, 0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2); padding: 11px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
-    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 9px; }
     .logo-badge {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--cyan), var(--gold));
+      width: 36px; height: 36px; border-radius: 11px;
+      background: linear-gradient(135deg, #06b6d4, #8b5cf6 55%, #f59e0b);
       display: flex; align-items: center; justify-content: center;
-      font-weight: 900; color: #070b14; font-size: 15px; flex-shrink: 0;
+      font-weight: 900; color: #fff; font-size: 15px; flex-shrink: 0;
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.45);
     }
-    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.3px; }
-    .brand span { font-size: 10px; color: var(--cyan); display: block; font-weight: 600; }
+    .brand h1 {
+      font-size: 17px; font-weight: 900; letter-spacing: 0.4px;
+      background: linear-gradient(90deg, #fff, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand span { font-size: 10px; color: var(--cyan-bright); display: block; font-weight: 600; }
     .header-actions { display: flex; align-items: center; gap: 6px; }
-    .lang-btn, .logout-btn {
-      background: var(--card-alt); border: 1px solid var(--cyan); color: var(--cyan);
-      padding: 5px 10px; border-radius: 16px; font-size: 11px; font-weight: 700; cursor: pointer;
+    .chip-btn {
+      background: rgba(30, 41, 59, 0.75); border: 1px solid rgba(56, 189, 248, 0.4); color: var(--cyan-bright);
+      padding: 6px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-    .logout-btn { border-color: var(--red); color: #fca5a5; display: none; }
+    .chip-btn:active { transform: scale(0.95); }
+    .chip-btn.profile-trigger { border-color: rgba(139, 92, 246, 0.6); color: #c4b5fd; background: rgba(139, 92, 246, 0.16); }
+    .chip-btn.logout-btn { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; background: rgba(239, 68, 68, 0.14); display: none; }
+
     .container { padding: 14px; }
-    .view { display: none; }
+    .view { display: none; animation: fadeIn 0.25s ease; }
     .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px; margin-bottom: 14px;
+      background: var(--card); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 18px; padding: 15px; margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
-    .card-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .card-title { font-size: 14.5px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .pill {
-      font-size: 10px; padding: 3px 8px; border-radius: 12px; font-weight: 700; white-space: nowrap;
-      background: rgba(16, 185, 129, 0.16); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.35);
+      font-size: 10px; padding: 3px 9px; border-radius: 20px; font-weight: 700; white-space: nowrap;
+      background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4);
     }
-    .pill.gold { background: rgba(245, 158, 11, 0.16); color: var(--gold); border-color: rgba(245, 158, 11, 0.35); }
-    .pill.red { background: rgba(239, 68, 68, 0.16); color: var(--red); border-color: rgba(239, 68, 68, 0.35); }
-    .pill.cyan { background: rgba(6, 182, 212, 0.16); color: var(--cyan); border-color: rgba(6, 182, 212, 0.35); }
-    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .pill.gold { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); }
+    .pill.purple { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.45); }
+    .pill.cyan { background: rgba(6, 182, 212, 0.18); color: #38bdf8; border-color: rgba(6, 182, 212, 0.45); }
+
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; font-weight: 600; letter-spacing: 0.2px; }
     select, input[type="text"], input[type="tel"], input[type="number"], input[type="password"] {
-      width: 100%; background: var(--bg); border: 1px solid var(--border);
-      color: var(--text); padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 10px;
+      width: 100%; background: rgba(4, 7, 17, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
+      color: var(--text); padding: 11px 12px; border-radius: 12px; font-size: 13px; margin-bottom: 10px;
+      outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .role-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+    select:focus, input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18); }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(139, 92, 246, 0.22), rgba(245, 158, 11, 0.15));
+      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 18px; padding: 14px; margin-bottom: 14px;
+    }
+    .hero-banner h2 { font-size: 16px; font-weight: 900; margin-bottom: 4px; color: #fff; }
+    .hero-banner p { font-size: 11.5px; color: #cbd5e1; line-height: 1.45; }
+
+    .role-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 14px; }
     .role-tab {
-      background: var(--bg); border: 1.5px solid var(--border); color: var(--muted);
-      padding: 10px 6px; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; text-align: center;
+      background: rgba(4, 7, 17, 0.7); border: 1.5px solid rgba(148, 163, 184, 0.2); color: var(--muted);
+      padding: 11px 6px; border-radius: 13px; font-size: 12px; font-weight: 800; cursor: pointer; text-align: center;
+      transition: all 0.2s ease;
     }
-    .role-tab.active { border-color: var(--cyan); background: var(--cyan-glow); color: var(--text); }
+    .role-tab.active {
+      border-color: var(--cyan); background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(139, 92, 246, 0.2));
+      color: #fff; box-shadow: 0 4px 15px rgba(6, 182, 212, 0.25);
+    }
     .login-form { display: none; }
     .login-form.active { display: block; }
+
     .toggle-row {
       display: flex; align-items: center; justify-content: space-between;
-      background: rgba(236, 72, 153, 0.08); border: 1px solid rgba(236, 72, 153, 0.3);
-      padding: 10px 12px; border-radius: 12px; margin-bottom: 12px;
+      background: linear-gradient(90deg, rgba(236, 72, 153, 0.14), rgba(139, 92, 246, 0.1));
+      border: 1px solid rgba(236, 72, 153, 0.38);
+      padding: 10px 12px; border-radius: 13px; margin-bottom: 12px;
     }
     .toggle-row span { font-size: 12px; font-weight: 700; color: #f9a8d4; }
     .toggle-row small { display: block; font-size: 10px; color: var(--muted); font-weight: 400; }
+
     .cab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .cab-option {
-      background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px;
-      padding: 10px; cursor: pointer; text-align: left; color: var(--text);
+      background: rgba(4, 7, 17, 0.75); border: 1.5px solid rgba(148, 163, 184, 0.2); border-radius: 14px;
+      padding: 11px; cursor: pointer; text-align: left; color: var(--text); transition: all 0.2s ease;
     }
-    .cab-option.selected { border-color: var(--cyan); background: var(--cyan-glow); }
+    .cab-option.selected {
+      border-color: var(--cyan); background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(139, 92, 246, 0.15));
+      box-shadow: 0 4px 16px rgba(6, 182, 212, 0.22);
+    }
     .cab-option strong { display: block; font-size: 13px; margin-bottom: 2px; }
     .cab-option small { color: var(--muted); font-size: 11px; display: block; }
+
     .price-box {
-      background: linear-gradient(135deg, rgba(6, 182, 212, 0.14), rgba(245, 158, 11, 0.12));
-      border: 1px solid rgba(6, 182, 212, 0.4); border-radius: 14px; padding: 12px; margin-bottom: 12px;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(139, 92, 246, 0.16), rgba(245, 158, 11, 0.15));
+      border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 15px; padding: 13px; margin-bottom: 12px;
     }
     .price-main { display: flex; justify-content: space-between; align-items: baseline; }
-    .price-main h2 { font-size: 25px; color: var(--gold); font-weight: 900; }
-    .price-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 11px; }
+    .price-main h2 { font-size: 27px; color: #fbbf24; font-weight: 900; text-shadow: 0 2px 12px rgba(245, 158, 11, 0.35); }
+    .price-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; padding-top: 9px; border-top: 1px dashed rgba(148, 163, 184, 0.25); font-size: 11px; }
+
     .btn {
-      width: 100%; padding: 11px; border-radius: 12px; border: none;
+      width: 100%; padding: 12px; border-radius: 13px; border: none;
       font-weight: 800; font-size: 13px; cursor: pointer; margin-bottom: 8px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
     }
-    .btn-primary { background: linear-gradient(135deg, var(--cyan), #0284c7); color: #04101a; }
-    .btn-green { background: linear-gradient(135deg, var(--green), #059669); color: #04101a; }
-    .btn-gold { background: linear-gradient(135deg, var(--gold), #d97706); color: #04101a; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-danger { background: rgba(239, 68, 68, 0.18); border: 1px solid var(--red); color: #fca5a5; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, #06b6d4, #3b82f6); color: #fff; box-shadow: 0 4px 16px rgba(6, 182, 212, 0.35); }
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; box-shadow: 0 4px 16px rgba(245, 158, 11, 0.32); }
+    .btn-outline { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(148, 163, 184, 0.3); color: var(--text); }
+    .btn-danger { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; }
+
     .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    .stat { background: var(--bg); padding: 10px 6px; border-radius: 10px; text-align: center; border: 1px solid var(--border); }
-    .stat strong { display: block; font-size: 13.5px; color: var(--cyan); }
+    .stat { background: rgba(4, 7, 17, 0.75); padding: 10px 6px; border-radius: 12px; text-align: center; border: 1px solid rgba(56, 189, 248, 0.18); }
+    .stat strong { display: block; font-size: 13.5px; color: var(--cyan-bright); }
     .stat span { font-size: 10px; color: var(--muted); }
+
     .profile-strip {
-      background: linear-gradient(135deg, #131d33, #0b1222); border: 1px solid rgba(6, 182, 212, 0.35);
-      border-radius: 14px; padding: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.16), rgba(139, 92, 246, 0.16));
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 15px; padding: 12px 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;
     }
-    /* LIVE GPS RADAR STYLING */
+
+    /* LIVE GPS RADAR */
     .gps-box {
-      background: radial-gradient(circle at top right, rgba(6, 182, 212, 0.14), #050911 75%);
-      border: 1px solid rgba(6, 182, 212, 0.45); border-radius: 14px; padding: 12px; margin-bottom: 12px;
+      background: radial-gradient(circle at top right, rgba(6, 182, 212, 0.2), rgba(4, 7, 17, 0.92) 75%);
+      border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 15px; padding: 12px; margin-bottom: 12px;
     }
     .gps-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .live-dot {
       display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green);
-      box-shadow: 0 0 8px var(--green); margin-right: 5px;
+      box-shadow: 0 0 10px var(--green); margin-right: 5px;
     }
     .gps-track-wrap { position: relative; padding: 18px 6px 10px; margin: 6px 0; }
-    .gps-rail {
-      height: 5px; background: #1e293b; border-radius: 4px; position: relative; overflow: visible;
-    }
-    .gps-fill {
-      height: 100%; width: 25%; background: linear-gradient(90deg, var(--cyan), var(--green));
-      border-radius: 4px; transition: width 0.8s ease;
-    }
+    .gps-rail { height: 6px; background: #1e293b; border-radius: 4px; position: relative; }
+    .gps-fill { height: 100%; width: 25%; background: linear-gradient(90deg, #06b6d4, #8b5cf6, #10b981); border-radius: 4px; transition: width 0.8s ease; }
     .gps-cab-marker {
-      position: absolute; top: -15px; left: 25%; transform: translateX(-50%);
-      background: var(--gold); color: #04101a; font-size: 11px; font-weight: 900;
-      padding: 2px 7px; border-radius: 10px; box-shadow: 0 2px 10px rgba(245, 158, 11, 0.6);
+      position: absolute; top: -16px; left: 25%; transform: translateX(-50%);
+      background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #040711; font-size: 11px; font-weight: 900;
+      padding: 2px 8px; border-radius: 10px; box-shadow: 0 2px 12px rgba(245, 158, 11, 0.7);
       transition: left 0.8s ease; white-space: nowrap;
     }
     .gps-stops-list { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 8px; gap: 4px; }
-    .gps-stops-list span.passed { color: var(--cyan); font-weight: 700; }
+    .gps-stops-list span.passed { color: var(--cyan-bright); font-weight: 700; }
     .gps-telemetry {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px;
-      background: rgba(7, 11, 20, 0.75); padding: 8px; border-radius: 10px; font-size: 11px; text-align: center;
+      background: rgba(15, 23, 42, 0.8); padding: 8px; border-radius: 10px; font-size: 11px; text-align: center;
     }
     .gps-telemetry strong { display: block; color: var(--text); font-size: 12px; }
-    .info-box { font-size: 11.5px; color: var(--muted); line-height: 1.55; background: var(--bg); padding: 10px; border-radius: 10px; margin-bottom: 10px; border: 1px solid var(--border); }
+
+    .info-box { font-size: 11.5px; color: #cbd5e1; line-height: 1.55; background: rgba(4, 7, 17, 0.72); padding: 11px; border-radius: 12px; margin-bottom: 10px; border: 1px solid rgba(148, 163, 184, 0.18); }
     .timer-box {
-      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4);
-      border-radius: 12px; padding: 10px; text-align: center; margin-bottom: 10px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(234, 88, 12, 0.12));
+      border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 13px; padding: 10px; text-align: center; margin-bottom: 10px;
     }
-    .timer-box strong { font-size: 20px; color: var(--gold); display: block; font-variant-numeric: tabular-nums; }
+    .timer-box strong { font-size: 22px; color: #fbbf24; display: block; font-variant-numeric: tabular-nums; }
+
+    /* PROFILE & ABOUT MODAL DRAWER */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(2, 4, 10, 0.82);
+      backdrop-filter: blur(8px); z-index: 90; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: #0b1120; border-top: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 24px 24px 0 0; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
+      padding: 18px 16px 28px; box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.75);
+      animation: slideUp 0.25s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .feature-chip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 12px; }
+    .f-chip {
+      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 12px; padding: 9px; font-size: 11px;
+    }
+    .f-chip strong { display: block; color: var(--cyan-bright); font-size: 11.5px; margin-bottom: 2px; }
+
     .toast {
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
       background: #0f172a; border: 1px solid var(--cyan); color: var(--text);
       padding: 10px 16px; border-radius: 24px; font-size: 12px; font-weight: 700;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.65); display: none; z-index: 100; max-width: 92%; text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.75); display: none; z-index: 120; max-width: 92%; text-align: center;
     }
   </style>
 </head>
@@ -166,27 +232,30 @@
     <div class="logo-badge">SR</div>
     <div>
       <h1>Smart Ride</h1>
-      <span id="subtitle">Chennai • 4 & 7-Seater AC Cab Pool</span>
+      <span id="subtitle">Chennai • AI 4 & 7-Seater AC Pool</span>
     </div>
   </div>
   <div class="header-actions">
-    <button class="lang-btn" onclick="toggleLang()" id="langBtn">தமிழ்</button>
-    <button class="logout-btn" onclick="logoutUser()" id="logoutBtn">Logout</button>
+    <button class="chip-btn profile-trigger" onclick="openProfileModal()">👤 Profile & About</button>
+    <button class="chip-btn" onclick="toggleLang()" id="langBtn">தமிழ்</button>
+    <button class="chip-btn logout-btn" onclick="logoutUser()" id="logoutBtn">Logout</button>
   </div>
 </header>
 
 <div class="container">
 
-  <!-- ==================== 1. SIMPLE ROLE-BASED LOGIN GATE ==================== -->
+  <!-- ==================== 1. ROLE-BASED LOGIN GATE ==================== -->
   <div id="loginView" class="view active">
+    <div class="hero-banner">
+      <h2>Upgrade Your Daily Commute 🚘✨</h2>
+      <p>Skip bike dust, rain & surge pricing. Dedicated 4 & 7-seater AC cabs on fixed Chennai office & college corridors.</p>
+    </div>
+
     <div class="card">
       <div class="card-title">
         <span>Sign In to Smart Ride</span>
-        <span class="pill">Quick Mobile Login</span>
+        <span class="pill cyan">Instant OTP Access</span>
       </div>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">
-        Choose your role to sign in. Riders see only the Commuter App; Drivers sign in with Name & Mobile first, then add vehicle details inside.
-      </p>
 
       <div class="role-tabs">
         <button class="role-tab active" onclick="selectLoginRole('rider', this)">🧑 Commuter</button>
@@ -219,11 +288,11 @@
         <div class="toggle-row">
           <div>
             <span>👩 All-Women Verified Cab Only</span>
-            <small>Match strictly with verified female riders</small>
+            <small>Match strictly with verified female commuters</small>
           </div>
           <input type="checkbox" id="inWomenOnly" style="width:20px;height:20px;accent-color:#ec4899;" />
         </div>
-        <button class="btn btn-primary" onclick="loginRider()">Verify OTP & Open Rider App →</button>
+        <button class="btn btn-primary" onclick="loginRider()">Verify OTP & Enter Rider App →</button>
       </div>
 
       <!-- DRIVER SIMPLE 2-FIELD LOGIN -->
@@ -249,12 +318,11 @@
     <div class="profile-strip">
       <div>
         <strong id="dispRiderName" style="font-size:14px;display:block;">Commuter</strong>
-        <small id="dispRiderMeta" style="color:var(--muted);font-size:11px;">Verified Office ID</small>
+        <small id="dispRiderMeta" style="color:#cbd5e1;font-size:11px;">Verified Office ID</small>
       </div>
       <span class="pill" id="dispWomenBadge">KYC Verified</span>
     </div>
 
-    <!-- STEP 1: ROUTE & SEAT BOOKING -->
     <div class="card">
       <div class="card-title">
         <span id="corridorHeading">1. Select Daily Commute Corridor</span>
@@ -284,24 +352,24 @@
       <div class="price-box">
         <div class="price-main">
           <div>
-            <small style="color:var(--muted);font-size:11px;">Distance + Peak Duration Fare</small>
-            <h2 id="perRideFare">₹125 <span style="font-size:12px;color:var(--text);font-weight:600;">/ ride</span></h2>
+            <small style="color:#cbd5e1;font-size:11px;">Distance + Peak Duration Fare</small>
+            <h2 id="perRideFare">₹125 <span style="font-size:12px;color:#fff;font-weight:600;">/ ride</span></h2>
           </div>
           <span class="pill gold" id="distBadge">22 km • 52m</span>
         </div>
         <div class="price-sub">
-          <div>5-Day Trial (10 Tokens): <strong id="trialFare" style="color:var(--cyan);">₹1,250</strong></div>
-          <div>22-Day Pass (44 Tokens): <strong id="monthFare" style="color:var(--green);">₹5,500</strong></div>
+          <div>5-Day Trial (10 Tokens): <strong id="trialFare" style="color:var(--cyan-bright);">₹1,250</strong></div>
+          <div>22-Day Pass (44 Tokens): <strong id="monthFare" style="color:#34d399;">₹5,500</strong></div>
         </div>
       </div>
 
       <button class="btn btn-primary" onclick="confirmRiderBooking()">✅ Confirm Seat & Start Live GPS Tracking</button>
-      <button class="btn btn-green" onclick="sendWhatsAppBooking()">📲 Send Booking to Ops WhatsApp</button>
+      <button class="btn btn-green" onclick="sendWhatsAppBooking()">📲 Confirm Seat on WhatsApp (7812830820)</button>
       <button class="btn btn-outline" onclick="playTamilAudio('rider')">🔊 Play Tamil Voice Promo (தமிழ்)</button>
     </div>
 
-    <!-- STEP 2: LIVE GPS VEHICLE TRACKING (UNLOCKED AFTER BOOKING) -->
-    <div class="card" id="riderGpsCard" style="display:none;border-color:rgba(6,182,212,0.5);">
+    <!-- LIVE GPS VEHICLE TRACKING -->
+    <div class="card" id="riderGpsCard" style="display:none;border-color:rgba(56,189,248,0.55);">
       <div class="card-title">
         <span><span class="live-dot"></span>Live Cab GPS & Route Radar</span>
         <span class="pill cyan" id="riderGpsEta">ETA: 8 mins</span>
@@ -309,8 +377,8 @@
 
       <div class="gps-box">
         <div class="gps-header">
-          <span style="font-size:11px;font-weight:700;color:var(--cyan);" id="rGpsOrigin">Origin Hub</span>
-          <span style="font-size:11px;font-weight:700;color:var(--gold);" id="rGpsDest">Destination Hub</span>
+          <span style="font-size:11px;font-weight:700;color:var(--cyan-bright);" id="rGpsOrigin">Origin Hub</span>
+          <span style="font-size:11px;font-weight:700;color:#fbbf24;" id="rGpsDest">Destination Hub</span>
         </div>
         <div class="gps-track-wrap">
           <div class="gps-rail">
@@ -327,12 +395,12 @@
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button class="btn btn-outline" style="margin:0;" onclick="advanceGpsDemo('rider')">📡 Simulate Cab Movement</button>
+        <button class="btn btn-outline" style="margin:0;" onclick="advanceGpsDemo('rider')">📡 Simulate Movement</button>
         <button class="btn btn-primary" style="margin:0;" onclick="openGoogleMapsRoute()">🗺️ Open Google Maps</button>
       </div>
     </div>
 
-    <!-- STEP 3: 44-TOKEN PASS WALLET -->
+    <!-- 44-TOKEN PASS WALLET -->
     <div class="card">
       <div class="card-title">
         <span>2. 44-Token Pass & Leave Wallet</span>
@@ -358,20 +426,16 @@
     <div class="profile-strip">
       <div>
         <strong id="dispDriverName" style="font-size:14px;display:block;">Driver Partner</strong>
-        <small id="dispDriverSub" style="color:var(--cyan);font-size:11px;font-weight:700;">Step 1: Complete Vehicle Onboarding</small>
+        <small id="dispDriverSub" style="color:var(--cyan-bright);font-size:11px;font-weight:700;">Step 1: Complete Vehicle Onboarding</small>
       </div>
       <span class="pill gold" id="driverStatusBadge">PENDING VEHICLE</span>
     </div>
 
-    <!-- POST-LOGIN VEHICLE ONBOARDING CARD -->
     <div class="card" id="driverVehicleFormCard">
       <div class="card-title">
         <span>1. Complete Vehicle & KYC Details</span>
         <span class="pill cyan">One-Time Setup</span>
       </div>
-      <p style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">
-        Fill in your yellow-board cab details below. Smart Ride Ops will verify your documents and assign your fixed daily commuter corridor.
-      </p>
       <div class="row-2">
         <div>
           <label>Yellow-Board Cab No. *</label>
@@ -392,9 +456,8 @@
       <button class="btn btn-gold" style="margin-bottom:0;" onclick="submitDriverVehicle()">Submit Vehicle & View Assigned Route →</button>
     </div>
 
-    <!-- ASSIGNED CORRIDOR, LIVE GPS NAVIGATION & PAYOUT (SHOWN AFTER VEHICLE SUBMIT) -->
     <div id="driverActiveConsole" style="display:none;">
-      <div class="card" style="border-color:rgba(16,185,129,0.4);">
+      <div class="card" style="border-color:rgba(16,185,129,0.45);">
         <div class="card-title">
           <span><span class="live-dot"></span>Ops-Assigned Route & Live GPS</span>
           <span class="pill" id="driverTripState">READY AT HUB</span>
@@ -402,14 +465,14 @@
 
         <div class="info-box" style="margin-bottom:10px;">
           <strong>Assigned Corridor (Locked by Ops):</strong><br/>
-          <span id="dAssignedRouteName" style="color:var(--text);font-weight:700;">3. OMR Expressway: Siruseri SIPCOT → Taramani (22 km)</span><br/>
+          <span id="dAssignedRouteName" style="color:#fff;font-weight:700;">3. OMR Expressway: Siruseri SIPCOT → Taramani (22 km)</span><br/>
           <small>Morning Pickup: <strong>8:15 AM</strong> • Evening Return: <strong>6:15 PM</strong></small>
         </div>
 
         <div class="gps-box">
           <div class="gps-header">
-            <span style="font-size:11px;font-weight:700;color:var(--cyan);" id="dGpsOrigin">Siruseri SIPCOT</span>
-            <span style="font-size:11px;font-weight:700;color:var(--gold);" id="dGpsDest">Taramani</span>
+            <span style="font-size:11px;font-weight:700;color:var(--cyan-bright);" id="dGpsOrigin">Siruseri SIPCOT</span>
+            <span style="font-size:11px;font-weight:700;color:#fbbf24;" id="dGpsDest">Taramani</span>
           </div>
           <div class="gps-track-wrap">
             <div class="gps-rail">
@@ -439,10 +502,10 @@
         <div class="stats-row">
           <div class="stat"><strong id="driverBase">₹15,000</strong><span>Base (30km/d)</span></div>
           <div class="stat"><strong id="driverExtra">+₹2,772</strong><span>Extra-Km Pay</span></div>
-          <div class="stat"><strong id="driverBonus" style="color:var(--gold);">₹1,500</strong><span>T-45 Bonus</span></div>
+          <div class="stat"><strong id="driverBonus" style="color:#fbbf24;">₹1,500</strong><span>T-45 Bonus</span></div>
         </div>
         <div class="info-box">
-          <strong>Total Monthly Earnings: <span id="driverTotal" style="color:var(--green);font-size:13px;">₹19,272</span></strong><br/>
+          <strong>Total Monthly Earnings: <span id="driverTotal" style="color:#34d399;font-size:13px;">₹19,272</span></strong><br/>
           • <strong>10:30 AM – 4:45 PM Free Window:</strong> Run Ola/Uber off-peak.<br/>
           • <strong>T-45 Geofence Lock:</strong> Reach within 5 km of start hub 45 mins early.
         </div>
@@ -478,7 +541,7 @@
         <div class="stat"><strong id="breachCount">0</strong><span>T-45 Alerts</span></div>
       </div>
 
-      <label>Assign Active Route to Logged-In Driver (Demo Control)</label>
+      <label>Assign Active Route to Logged-In Driver</label>
       <select id="opsAssignRouteSelect" onchange="opsReassignDriverRoute()">
         <option value="2">3. OMR Expressway: Siruseri SIPCOT → Taramani (22 km)</option>
         <option value="0">1. GST Spine: Zoho Estancia → Tambaram → Guindy → Parrys (34 km)</option>
@@ -486,21 +549,65 @@
         <option value="4">5. West IT Belt: Avadi → Poonamallee → DLF Porur → Guindy (24 km)</option>
       </select>
 
-      <div class="info-box">
-        <strong>WhatsApp Lead Capture Setup:</strong><br/>
-        Commuter seat requests automatically format and open in your Ops WhatsApp chat so you can batch 4 commuters per cab.
-      </div>
       <button class="btn btn-gold" onclick="hotSwapCab()">🔄 Dispatch Standby Float Cab</button>
     </div>
   </div>
 
 </div>
 
+<!-- ==================== PROFILE, ABOUT APP & CONTACT MODAL ==================== -->
+<div class="modal-backdrop" id="profileModal" onclick="closeProfileModal(event)">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div>
+        <h3 style="font-size:17px;font-weight:900;color:#fff;">Profile & About Smart Ride</h3>
+        <span style="font-size:11px;color:var(--cyan-bright);">AI-Orchestrated Daily Office & College Cab Pool</span>
+      </div>
+      <button class="chip-btn" onclick="document.getElementById('profileModal').classList.remove('open')">✕ Close</button>
+    </div>
+
+    <!-- ACTIVE USER PROFILE SUMMARY -->
+    <div class="profile-strip" style="margin-bottom:12px;">
+      <div>
+        <strong id="modalUserName" style="font-size:14px;display:block;">Guest Commuter</strong>
+        <small id="modalUserRole" style="color:#cbd5e1;font-size:11px;">Sign in to sync your 44-Token Pass</small>
+      </div>
+      <span class="pill purple">v2.5 Chennai</span>
+    </div>
+
+    <!-- ABOUT THIS APP -->
+    <div class="info-box">
+      <strong style="color:#fff;font-size:12.5px;display:block;margin-bottom:4px;">About Smart Ride</strong>
+      Smart Ride is a subscription-based daily commuter cab-pooling platform built for Chennai's IT corridors, government hubs, and colleges. We pair verified commuters on fixed morning and evening routes in dedicated <strong>4-seater AC sedans</strong> and <strong>7-seater AC SUVs</strong>—giving riders up to 60% savings over solo cabs while providing yellow-board drivers a guaranteed monthly retainer plus off-peak Ola/Uber freedom.
+    </div>
+
+    <div class="feature-chip-grid">
+      <div class="f-chip"><strong>❄️ 4 & 7-Seater AC</strong>Max 4 riders in sedans; zero overcrowding.</div>
+      <div class="f-chip"><strong>🎟️ 44-Token Flexi Pass</strong>Pause before 8 PM on sick/govt holidays.</div>
+      <div class="f-chip"><strong>👩 All-Women Cabs</strong>Verified female-only co-rider matching.</div>
+      <div class="f-chip"><strong>⏱️ T-45 On-Time SLA</strong>Standby buffer cabs & ₹150 delay cover.</div>
+    </div>
+
+    <!-- CONTACT & QUERIES SECTION -->
+    <div style="background:rgba(15,23,42,0.95);border:1px solid rgba(56,189,248,0.3);border-radius:14px;padding:12px;margin-bottom:10px;">
+      <strong style="font-size:12.5px;color:#fff;display:block;margin-bottom:8px;">📞 Helpdesk, Bookings & Queries</strong>
+      <div style="font-size:12px;color:#cbd5e1;margin-bottom:10px;line-height:1.6;">
+        • <strong>Queries & Booking WhatsApp:</strong> <span style="color:#34d399;font-weight:700;">+91 78128 30820</span><br/>
+        • <strong>Support & Partnership Email:</strong> <span style="color:var(--cyan-bright);font-weight:700;">support@smartridechennai.in</span>
+      </div>
+      <div class="row-2">
+        <button class="btn btn-green" style="margin:0;font-size:12px;" onclick="openSupportWhatsApp()">💬 WhatsApp Query</button>
+        <button class="btn btn-primary" style="margin:0;font-size:12px;" onclick="openSupportEmail()">✉️ Send Email</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
-  // Replace with your Smart Ride Ops WhatsApp number (91 + 10 digits, no +)
   const OPS_WHATSAPP_NUMBER = "917812830820";
+  const SUPPORT_EMAIL = "support@smartridechennai.in";
 
   const cityCorridors = {
     "Chennai": [
@@ -539,14 +646,45 @@
   let isTamil = false;
   let timerInterval = null;
   let currentUser = {};
-  let driverAssignedIdx = 2; // Default OMR 22 km assigned by Ops
-  let gpsStep = 1; // 0 to 4 across 5 stops
+  let driverAssignedIdx = 2;
+  let gpsStep = 1;
 
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.style.display = 'block';
-    setTimeout(() => { t.style.display = 'none'; }, 3500);
+    setTimeout(() => { t.style.display = 'none'; }, 3400);
+  }
+
+  function openProfileModal() {
+    if (currentUser.name) {
+      document.getElementById('modalUserName').textContent = currentUser.name;
+      document.getElementById('modalUserRole').textContent =
+        currentUser.role === 'driver'
+          ? `Driver Partner • +91 ${currentUser.phone}`
+          : `${currentUser.org || 'Commuter'} • +91 ${currentUser.phone}`;
+    } else {
+      document.getElementById('modalUserName').textContent = 'Guest User';
+      document.getElementById('modalUserRole').textContent = 'Sign in to view your active pass or vehicle profile';
+    }
+    document.getElementById('profileModal').classList.add('open');
+  }
+
+  function closeProfileModal(e) {
+    if (e.target.id === 'profileModal') {
+      document.getElementById('profileModal').classList.remove('open');
+    }
+  }
+
+  function openSupportWhatsApp() {
+    const msg = `Hi Smart Ride Support,%0AI have a query regarding Smart Ride Chennai:%0A• Name: ${currentUser.name || 'Commuter/Driver'}`;
+    window.open(`https://api.whatsapp.com/send?phone=${OPS_WHATSAPP_NUMBER}&text=${msg}`, '_blank', 'noopener,noreferrer');
+  }
+
+  function openSupportEmail() {
+    const subject = encodeURIComponent("Smart Ride Chennai — Query / Feedback");
+    const body = encodeURIComponent(`Hi Smart Ride Team,\n\nName: ${currentUser.name || ''}\nMobile: ${currentUser.phone || ''}\n\nMy Query:\n`);
+    window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
   }
 
   function selectLoginRole(role, btn) {
@@ -642,6 +780,7 @@
       showToast('❌ Invalid Ops PIN. Use demo PIN 9999.');
       return;
     }
+    currentUser = { role: 'ops', name: 'Chennai Control Tower', phone: '7812830820' };
     document.getElementById('subtitle').textContent = 'Smart Ride Ops Control Tower';
     showOnlyView('opsView');
     showToast('🛡️ Ops Control Tower Unlocked.');
@@ -649,7 +788,8 @@
 
   function logoutUser() {
     if (timerInterval) clearInterval(timerInterval);
-    document.getElementById('subtitle').textContent = 'Chennai • 4 & 7-Seater AC Cab Pool';
+    currentUser = {};
+    document.getElementById('subtitle').textContent = 'Chennai • AI 4 & 7-Seater AC Pool';
     showOnlyView('loginView');
     showToast('Logged out safely.');
   }
@@ -682,7 +822,7 @@
     let fare4 = Math.round(25 + (r.km * 3.5) + (r.mins * 0.45));
     let fare = selectedSeats === 4 ? fare4 : Math.round(fare4 * 0.89);
 
-    document.getElementById('perRideFare').innerHTML = `₹${fare} <span style="font-size:12px;color:var(--text);font-weight:600;">/ ride</span>`;
+    document.getElementById('perRideFare').innerHTML = `₹${fare} <span style="font-size:12px;color:#fff;font-weight:600;">/ ride</span>`;
     document.getElementById('trialFare').textContent = `₹${(fare * 10).toLocaleString('en-IN')}`;
     document.getElementById('monthFare').textContent = `₹${(fare * 44).toLocaleString('en-IN')}`;
 
@@ -790,7 +930,7 @@
 
   function reportDriverDelay() {
     document.getElementById('driverBonus').textContent = '₹0 (At Risk)';
-    document.getElementById('driverBonus').style.color = 'var(--red)';
+    document.getElementById('driverBonus').style.color = '#ef4444';
     showToast('⚠️ Delay Alert sent to Ops Tower! Standby Float Cab alerted.');
   }
 
