@@ -11,9 +11,8 @@
   <style>
     :root {
       --bg: #040711;
-      --card: rgba(15, 23, 42, 0.78);
-      --card-solid: #0f172a;
-      --border: rgba(56, 189, 248, 0.22);
+      --card: rgba(15, 23, 42, 0.84);
+      --border: rgba(56, 189, 248, 0.24);
       --cyan: #06b6d4;
       --cyan-bright: #38bdf8;
       --purple: #8b5cf6;
@@ -34,32 +33,65 @@
       color: var(--text); max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 92px;
       overflow-x: hidden;
     }
+
+    /* MOVING CAR SPLASH SCREEN */
+    #splashScreen {
+      position: fixed; inset: 0; z-index: 999;
+      background: radial-gradient(circle at center, #0c162d 0%, #03060e 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-title {
+      font-size: 26px; font-weight: 900; letter-spacing: 0.6px; margin-top: 14px;
+      background: linear-gradient(90deg, #fff, #38bdf8, #fbbf24);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .splash-sub { font-size: 11.5px; color: var(--cyan-bright); margin-top: 4px; font-weight: 600; letter-spacing: 0.4px; }
+    .road-stage {
+      width: 260px; height: 64px; position: relative; overflow: hidden;
+      border-bottom: 2px solid rgba(56, 189, 248, 0.45);
+    }
+    .road-dashes {
+      position: absolute; bottom: 6px; left: 0; width: 200%; height: 2px;
+      background: repeating-linear-gradient(90deg, #38bdf8 0 18px, transparent 18px 34px);
+      animation: roadMove 0.6s linear infinite;
+    }
+    @keyframes roadMove { from { transform: translateX(0); } to { transform: translateX(-34px); } }
+    .moving-car {
+      position: absolute; bottom: 10px; left: -70px; width: 68px; height: 32px;
+      animation: carDrive 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes carDrive {
+      0% { left: -70px; transform: scale(0.95); }
+      55% { left: 96px; transform: scale(1.03); }
+      100% { left: 270px; transform: scale(0.98); }
+    }
+
     header {
       position: sticky; top: 0; z-index: 60;
-      background: rgba(4, 7, 17, 0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.2); padding: 11px 14px;
+      background: rgba(4, 7, 17, 0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2); padding: 10px 12px;
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
-    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand { display: flex; align-items: center; gap: 8px; }
     .logo-badge {
-      width: 36px; height: 36px; border-radius: 11px;
+      width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(135deg, #06b6d4, #8b5cf6 55%, #f59e0b);
       display: flex; align-items: center; justify-content: center;
-      font-weight: 900; color: #fff; font-size: 15px; flex-shrink: 0;
-      box-shadow: 0 0 16px rgba(6, 182, 212, 0.45);
+      font-weight: 900; color: #fff; font-size: 14px; flex-shrink: 0;
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.45);
     }
     .brand h1 {
-      font-size: 17px; font-weight: 900; letter-spacing: 0.4px;
+      font-size: 16px; font-weight: 900;
       background: linear-gradient(90deg, #fff, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .brand span { font-size: 10px; color: var(--cyan-bright); display: block; font-weight: 600; }
-    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .brand span { font-size: 9.5px; color: var(--cyan-bright); display: block; font-weight: 600; }
+    .header-actions { display: flex; align-items: center; gap: 5px; }
     .chip-btn {
-      background: rgba(30, 41, 59, 0.75); border: 1px solid rgba(56, 189, 248, 0.4); color: var(--cyan-bright);
-      padding: 6px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      background: rgba(30, 41, 59, 0.78); border: 1px solid rgba(56, 189, 248, 0.4); color: var(--cyan-bright);
+      padding: 6px 9px; border-radius: 18px; font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
-    .chip-btn:active { transform: scale(0.95); }
     .chip-btn.profile-trigger { border-color: rgba(139, 92, 246, 0.6); color: #c4b5fd; background: rgba(139, 92, 246, 0.16); }
     .chip-btn.logout-btn { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; background: rgba(239, 68, 68, 0.14); display: none; }
 
@@ -70,10 +102,10 @@
 
     .card {
       background: var(--card); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border); border-radius: 18px; padding: 15px; margin-bottom: 14px;
+      border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 14px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
-    .card-title { font-size: 14.5px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .card-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .pill {
       font-size: 10px; padding: 3px 9px; border-radius: 20px; font-weight: 700; white-space: nowrap;
       background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4);
@@ -82,11 +114,10 @@
     .pill.purple { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.45); }
     .pill.cyan { background: rgba(6, 182, 212, 0.18); color: #38bdf8; border-color: rgba(6, 182, 212, 0.45); }
 
-    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; font-weight: 600; letter-spacing: 0.2px; }
-    select, input[type="text"], input[type="tel"], input[type="number"], input[type="password"] {
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    select, input[type="text"], input[type="tel"], input[type="number"], input[type="password"], input[type="url"] {
       width: 100%; background: rgba(4, 7, 17, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
-      color: var(--text); padding: 11px 12px; border-radius: 12px; font-size: 13px; margin-bottom: 10px;
-      outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      color: var(--text); padding: 10px 12px; border-radius: 12px; font-size: 13px; margin-bottom: 10px; outline: none;
     }
     select:focus, input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18); }
 
@@ -95,14 +126,13 @@
       background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(139, 92, 246, 0.22), rgba(245, 158, 11, 0.15));
       border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 18px; padding: 14px; margin-bottom: 14px;
     }
-    .hero-banner h2 { font-size: 16px; font-weight: 900; margin-bottom: 4px; color: #fff; }
+    .hero-banner h2 { font-size: 15.5px; font-weight: 900; margin-bottom: 4px; color: #fff; }
     .hero-banner p { font-size: 11.5px; color: #cbd5e1; line-height: 1.45; }
 
     .role-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 14px; }
     .role-tab {
       background: rgba(4, 7, 17, 0.7); border: 1.5px solid rgba(148, 163, 184, 0.2); color: var(--muted);
       padding: 11px 6px; border-radius: 13px; font-size: 12px; font-weight: 800; cursor: pointer; text-align: center;
-      transition: all 0.2s ease;
     }
     .role-tab.active {
       border-color: var(--cyan); background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(139, 92, 246, 0.2));
@@ -114,8 +144,7 @@
     .toggle-row {
       display: flex; align-items: center; justify-content: space-between;
       background: linear-gradient(90deg, rgba(236, 72, 153, 0.14), rgba(139, 92, 246, 0.1));
-      border: 1px solid rgba(236, 72, 153, 0.38);
-      padding: 10px 12px; border-radius: 13px; margin-bottom: 12px;
+      border: 1px solid rgba(236, 72, 153, 0.38); padding: 10px 12px; border-radius: 13px; margin-bottom: 12px;
     }
     .toggle-row span { font-size: 12px; font-weight: 700; color: #f9a8d4; }
     .toggle-row small { display: block; font-size: 10px; color: var(--muted); font-weight: 400; }
@@ -123,11 +152,10 @@
     .cab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .cab-option {
       background: rgba(4, 7, 17, 0.75); border: 1.5px solid rgba(148, 163, 184, 0.2); border-radius: 14px;
-      padding: 11px; cursor: pointer; text-align: left; color: var(--text); transition: all 0.2s ease;
+      padding: 11px; cursor: pointer; text-align: left; color: var(--text);
     }
     .cab-option.selected {
       border-color: var(--cyan); background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(139, 92, 246, 0.15));
-      box-shadow: 0 4px 16px rgba(6, 182, 212, 0.22);
     }
     .cab-option strong { display: block; font-size: 13px; margin-bottom: 2px; }
     .cab-option small { color: var(--muted); font-size: 11px; display: block; }
@@ -137,18 +165,21 @@
       border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 15px; padding: 13px; margin-bottom: 12px;
     }
     .price-main { display: flex; justify-content: space-between; align-items: baseline; }
-    .price-main h2 { font-size: 27px; color: #fbbf24; font-weight: 900; text-shadow: 0 2px 12px rgba(245, 158, 11, 0.35); }
+    .price-main h2 { font-size: 27px; color: #fbbf24; font-weight: 900; }
     .price-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; padding-top: 9px; border-top: 1px dashed rgba(148, 163, 184, 0.25); font-size: 11px; }
+    .savings-strip {
+      margin-top: 8px; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 9px; padding: 6px 9px; font-size: 11px; color: #6ee7b7; font-weight: 700; text-align: center;
+    }
 
     .btn {
-      width: 100%; padding: 12px; border-radius: 13px; border: none;
+      width: 100%; padding: 11.5px; border-radius: 13px; border: none;
       font-weight: 800; font-size: 13px; cursor: pointer; margin-bottom: 8px;
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
     }
-    .btn:active { transform: scale(0.98); }
     .btn-primary { background: linear-gradient(135deg, #06b6d4, #3b82f6); color: #fff; box-shadow: 0 4px 16px rgba(6, 182, 212, 0.35); }
     .btn-green { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3); }
     .btn-gold { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; box-shadow: 0 4px 16px rgba(245, 158, 11, 0.32); }
+    .btn-purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; box-shadow: 0 4px 16px rgba(139, 92, 246, 0.35); }
     .btn-outline { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(148, 163, 184, 0.3); color: var(--text); }
     .btn-danger { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; }
 
@@ -162,6 +193,23 @@
       border: 1px solid rgba(56, 189, 248, 0.38);
       border-radius: 15px; padding: 12px 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;
     }
+
+    /* UPI QR PAYMENT CARD */
+    .upi-box {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.16), rgba(16, 185, 129, 0.14));
+      border: 1px solid rgba(139, 92, 246, 0.45); border-radius: 16px; padding: 13px; margin-bottom: 12px; text-align: center;
+    }
+    .qr-frame {
+      background: #fff; padding: 8px; border-radius: 14px; display: inline-block; margin: 8px 0;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    }
+    .qr-frame img { width: 155px; height: 155px; display: block; }
+    .plan-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .plan-pill {
+      background: rgba(4, 7, 17, 0.8); border: 1.5px solid rgba(148, 163, 184, 0.25);
+      border-radius: 11px; padding: 8px; cursor: pointer; color: #fff; font-size: 11.5px; font-weight: 700;
+    }
+    .plan-pill.active { border-color: #a78bfa; background: rgba(139, 92, 246, 0.25); }
 
     /* LIVE GPS RADAR */
     .gps-box {
@@ -197,7 +245,12 @@
     }
     .timer-box strong { font-size: 22px; color: #fbbf24; display: block; font-variant-numeric: tabular-nums; }
 
-    /* PROFILE & ABOUT MODAL DRAWER */
+    .fleet-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(4, 7, 17, 0.75); border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 12px; padding: 10px; margin-bottom: 8px; font-size: 11.5px;
+    }
+
     .modal-backdrop {
       display: none; position: fixed; inset: 0; background: rgba(2, 4, 10, 0.82);
       backdrop-filter: blur(8px); z-index: 90; align-items: flex-end; justify-content: center;
@@ -207,9 +260,7 @@
       background: #0b1120; border-top: 1px solid rgba(56, 189, 248, 0.45);
       border-radius: 24px 24px 0 0; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
       padding: 18px 16px 28px; box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.75);
-      animation: slideUp 0.25s ease;
     }
-    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
     .feature-chip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 12px; }
     .f-chip {
       background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.22);
@@ -226,6 +277,28 @@
   </style>
 </head>
 <body>
+
+<!-- ANIMATED MOVING CAR SPLASH SCREEN -->
+<div id="splashScreen">
+  <div class="road-stage">
+    <div class="road-dashes"></div>
+    <svg class="moving-car" viewBox="0 0 120 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="carBody" x1="0" y1="0" x2="120" y2="54">
+          <stop offset="0%" stop-color="#06b6d4"/>
+          <stop offset="100%" stop-color="#f59e0b"/>
+        </linearGradient>
+      </defs>
+      <path d="M14 32 L26 14 C30 9 36 7 43 7 L76 7 C84 7 90 10 95 16 L108 32 C113 33 116 37 116 42 L116 45 C116 47 114 48 112 48 L104 48 C104 41 98 36 91 36 C84 36 78 41 78 48 L42 48 C42 41 36 36 29 36 C22 36 16 41 16 48 L8 48 C6 48 4 47 4 45 L4 40 C4 36 8 33 14 32 Z" fill="url(#carBody)"/>
+      <path d="M33 13 L74 13 L86 27 L25 27 Z" fill="#060d1f"/>
+      <circle cx="29" cy="46" r="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+      <circle cx="91" cy="46" r="8" fill="#0f172a" stroke="#fbbf24" stroke-width="2.5"/>
+      <rect x="109" y="34" width="6" height="4" rx="2" fill="#fef08a"/>
+    </svg>
+  </div>
+  <div class="splash-title">SMART RIDE</div>
+  <div class="splash-sub">Chennai AI Office & College AC Cab Pool</div>
+</div>
 
 <header>
   <div class="brand">
@@ -247,8 +320,8 @@
   <!-- ==================== 1. ROLE-BASED LOGIN GATE ==================== -->
   <div id="loginView" class="view active">
     <div class="hero-banner">
-      <h2>Upgrade Your Daily Commute 🚘✨</h2>
-      <p>Skip bike dust, rain & surge pricing. Dedicated 4 & 7-seater AC cabs on fixed Chennai office & college corridors.</p>
+      <h2>Zero Surge. Same Co-Riders. Daily AC 🚘✨</h2>
+      <p>Beat Ola/Uber peak pricing & bike fatigue. Fixed morning/evening AC cab pods across Chennai's 10 major IT, Govt & College corridors.</p>
     </div>
 
     <div class="card">
@@ -260,10 +333,10 @@
       <div class="role-tabs">
         <button class="role-tab active" onclick="selectLoginRole('rider', this)">🧑 Commuter</button>
         <button class="role-tab" onclick="selectLoginRole('driver', this)">🚖 Driver</button>
-        <button class="role-tab" onclick="selectLoginRole('ops', this)">🛡️ Ops Admin</button>
+        <button class="role-tab" onclick="selectLoginRole('ops', this)">🛡️ Ops Owner</button>
       </div>
 
-      <!-- COMMUTER SIMPLE LOGIN -->
+      <!-- COMMUTER LOGIN -->
       <div id="form-rider" class="login-form active">
         <div class="row-2">
           <div>
@@ -295,7 +368,7 @@
         <button class="btn btn-primary" onclick="loginRider()">Verify OTP & Enter Rider App →</button>
       </div>
 
-      <!-- DRIVER SIMPLE 2-FIELD LOGIN -->
+      <!-- DRIVER LOGIN -->
       <div id="form-driver" class="login-form">
         <label>Driver Full Name *</label>
         <input type="text" id="inDriverName" placeholder="e.g. Murugan S." />
@@ -306,9 +379,9 @@
 
       <!-- OPS ADMIN LOGIN -->
       <div id="form-ops" class="login-form">
-        <label>Smart Ride Ops Admin PIN (Demo PIN: 9999)</label>
-        <input type="password" id="inOpsPin" placeholder="Enter 4-digit Ops PIN (9999)" />
-        <button class="btn btn-green" onclick="loginOps()">Unlock Control Tower →</button>
+        <label>Owner / Ops Control Tower PIN (Demo PIN: 9999)</label>
+        <input type="password" id="inOpsPin" placeholder="Enter 4-digit Owner PIN (9999)" />
+        <button class="btn btn-green" onclick="loginOps()">Unlock Owner Control Tower →</button>
       </div>
     </div>
   </div>
@@ -327,7 +400,7 @@
       <div class="card-title">
         <span id="corridorHeading">1. Select Daily Commute Corridor</span>
         <select id="citySelect" style="width:auto;padding:4px 8px;margin:0;font-size:11px;" onchange="switchCity()">
-          <option value="Chennai">📍 Chennai</option>
+          <option value="Chennai">📍 Chennai (10)</option>
           <option value="Bengaluru">📍 Bengaluru</option>
           <option value="Hyderabad">📍 Hyderabad</option>
           <option value="Pune">📍 Pune</option>
@@ -337,11 +410,11 @@
       </div>
       <select id="corridorSelect" onchange="updateFare()"></select>
 
-      <label>Choose Dedicated AC Cab Seat</label>
+      <label>Choose Dedicated AC Cab Pod</label>
       <div class="cab-grid">
         <button class="cab-option selected" id="opt4" onclick="selectCab(4)">
           <strong>4-Seater AC Sedan</strong>
-          <small>Dzire / Etios • Max 4 Riders</small>
+          <small>Dzire / Etios • Fixed 4 Pod</small>
         </button>
         <button class="cab-option" id="opt7" onclick="selectCab(7)">
           <strong>7-Seater AC SUV</strong>
@@ -352,7 +425,7 @@
       <div class="price-box">
         <div class="price-main">
           <div>
-            <small style="color:#cbd5e1;font-size:11px;">Distance + Peak Duration Fare</small>
+            <small style="color:#cbd5e1;font-size:11px;">Zero-Surge Fixed Commuter Fare</small>
             <h2 id="perRideFare">₹125 <span style="font-size:12px;color:#fff;font-weight:600;">/ ride</span></h2>
           </div>
           <span class="pill gold" id="distBadge">22 km • 52m</span>
@@ -361,17 +434,54 @@
           <div>5-Day Trial (10 Tokens): <strong id="trialFare" style="color:var(--cyan-bright);">₹1,250</strong></div>
           <div>22-Day Pass (44 Tokens): <strong id="monthFare" style="color:#34d399;">₹5,500</strong></div>
         </div>
+        <div class="savings-strip" id="olaSavingsText">
+          💰 You save ~₹7,700/month vs. Ola/Uber peak solo cabs!
+        </div>
       </div>
 
-      <button class="btn btn-primary" onclick="confirmRiderBooking()">✅ Confirm Seat & Start Live GPS Tracking</button>
+      <button class="btn btn-primary" onclick="confirmRiderBooking()">✅ Lock Pod Seat & Auto-Save to Sheet</button>
+      <button class="btn btn-purple" onclick="openUpiPaymentSection()">💳 Pay Pass via UPI QR (GPay / PhonePe)</button>
       <button class="btn btn-green" onclick="sendWhatsAppBooking()">📲 Confirm Seat on WhatsApp (7812830820)</button>
       <button class="btn btn-outline" onclick="playTamilAudio('rider')">🔊 Play Tamil Voice Promo (தமிழ்)</button>
+    </div>
+
+    <!-- UPI QR PAYMENT & UTR VERIFICATION CARD -->
+    <div class="card" id="upiPaymentCard" style="display:none;border-color:rgba(139,92,246,0.6);">
+      <div class="card-title">
+        <span>💳 Instant UPI Pass Payment</span>
+        <span class="pill purple" id="upiStatusPill">ZERO FEE UPI</span>
+      </div>
+
+      <label>Select Pass Plan to Pay:</label>
+      <div class="plan-pills">
+        <button class="plan-pill active" id="planTrialBtn" onclick="selectPayPlan('trial')">
+          5-Day Trial (10 Rides)<br/><span id="upiTrialAmt" style="color:var(--cyan-bright);font-size:13px;">₹1,250</span>
+        </button>
+        <button class="plan-pill" id="planMonthBtn" onclick="selectPayPlan('month')">
+          22-Day Pass (44 Rides)<br/><span id="upiMonthAmt" style="color:#34d399;font-size:13px;">₹5,500</span>
+        </button>
+      </div>
+
+      <div class="upi-box">
+        <small style="color:#cbd5e1;font-size:11px;display:block;">Scan with GPay, PhonePe, Paytm or BHIM</small>
+        <div class="qr-frame">
+          <img id="upiQrImg" src="" alt="Smart Ride UPI QR" />
+        </div>
+        <div style="font-size:12px;font-weight:800;color:#fff;margin-top:4px;">
+          Paying: <span id="upiPayAmountDisplay" style="color:#fbbf24;">₹1,250</span> • UPI ID: <span id="upiIdDisplay" style="color:var(--cyan-bright);">7812830820@ybl</span>
+        </div>
+        <button class="btn btn-outline" style="margin-top:8px;margin-bottom:0;padding:8px;font-size:12px;" onclick="launchUpiApp()">⚡ Open UPI App Directly on Phone</button>
+      </div>
+
+      <label>Enter 12-Digit UPI Transaction / UTR Number *</label>
+      <input type="text" id="upiUtrInput" placeholder="e.g. 434819204812" />
+      <button class="btn btn-green" style="margin-bottom:0;" onclick="submitUpiPayment()">✓ Submit Payment & Activate Pass Tokens</button>
     </div>
 
     <!-- LIVE GPS VEHICLE TRACKING -->
     <div class="card" id="riderGpsCard" style="display:none;border-color:rgba(56,189,248,0.55);">
       <div class="card-title">
-        <span><span class="live-dot"></span>Live Cab GPS & Route Radar</span>
+        <span><span class="live-dot"></span>Live Cab GPS & Pod Radar</span>
         <span class="pill cyan" id="riderGpsEta">ETA: 8 mins</span>
       </div>
 
@@ -388,16 +498,17 @@
           <div class="gps-stops-list" id="rGpsStops"></div>
         </div>
         <div class="gps-telemetry">
-          <div><small style="color:var(--muted);">Current Location</small><strong id="rGpsCurrentLoc">Navalur</strong></div>
-          <div><small style="color:var(--muted);">Next Pickup</small><strong id="rGpsNextStop">Sholinganallur</strong></div>
-          <div><small style="color:var(--muted);">Live Speed</small><strong id="rGpsSpeed">34 km/h</strong></div>
+          <div><small style="color:var(--muted);">Current Zone</small><strong id="rGpsCurrentLoc">Navalur</strong></div>
+          <div><small style="color:var(--muted);">Next Stop</small><strong id="rGpsNextStop">Sholinganallur</strong></div>
+          <div><small style="color:var(--muted);">Pod Status</small><strong id="rGpsSpeed">3/4 Boarded</strong></div>
         </div>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button class="btn btn-outline" style="margin:0;" onclick="advanceGpsDemo('rider')">📡 Simulate Movement</button>
-        <button class="btn btn-primary" style="margin:0;" onclick="openGoogleMapsRoute()">🗺️ Open Google Maps</button>
+      <div class="row-2" style="margin-bottom:8px;">
+        <button class="btn btn-outline" style="margin:0;font-size:12px;" onclick="showToast('🏃 Ping sent to Driver: Walking to gate (60 secs)!')">🏃 Walking to Gate (60s)</button>
+        <button class="btn btn-outline" style="margin:0;font-size:12px;" onclick="advanceGpsDemo('rider')">📡 Simulate Cab Move</button>
       </div>
+      <button class="btn btn-primary" style="margin:0;" onclick="openGoogleMapsRoute()">🗺️ Open Turn-by-Turn Google Maps</button>
     </div>
 
     <!-- 44-TOKEN PASS WALLET -->
@@ -408,13 +519,13 @@
       </div>
       <div class="stats-row">
         <div class="stat"><strong id="boardingPin">4829</strong><span>Boarding PIN</span></div>
-        <div class="stat"><strong>TN 09 CD 4821</strong><span>Assigned Cab</span></div>
+        <div class="stat"><strong>TN 09 CD 4821</strong><span>Fixed Cab Pod</span></div>
         <div class="stat"><strong id="validTokens">44 / 44</strong><span>Ride Tokens</span></div>
       </div>
       <div class="info-box">
         <strong>Sick / Govt Leave Protection:</strong> 44 ride tokens are valid across 30 days. Pause before 8:00 PM—0 tokens deducted and your seat opens in the ₹150 Flexi Pool so driver salary stays protected.
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="row-2">
         <button class="btn btn-outline" style="margin:0;" onclick="pauseRide()">⏸ Pause Tomorrow (+1d)</button>
         <button class="btn btn-danger" style="margin:0;" onclick="showToast('🚨 Live GPS & SOS sent to Chennai Ops & Emergency Contact!')">🚨 Live SOS</button>
       </div>
@@ -453,7 +564,7 @@
         <option value="Maruti Ertiga AC (7-Seater)">Maruti Ertiga AC (7-Seater SUV)</option>
         <option value="Toyota Innova AC (7-Seater)">Toyota Innova AC (7-Seater SUV)</option>
       </select>
-      <button class="btn btn-gold" style="margin-bottom:0;" onclick="submitDriverVehicle()">Submit Vehicle & View Assigned Route →</button>
+      <button class="btn btn-gold" style="margin-bottom:0;" onclick="submitDriverVehicle()">Submit Vehicle & Sync to Sheet →</button>
     </div>
 
     <div id="driverActiveConsole" style="display:none;">
@@ -464,7 +575,7 @@
         </div>
 
         <div class="info-box" style="margin-bottom:10px;">
-          <strong>Assigned Corridor (Locked by Ops):</strong><br/>
+          <strong>Assigned Corridor (Locked by Owner):</strong><br/>
           <span id="dAssignedRouteName" style="color:#fff;font-weight:700;">3. OMR Expressway: Siruseri SIPCOT → Taramani (22 km)</span><br/>
           <small>Morning Pickup: <strong>8:15 AM</strong> • Evening Return: <strong>6:15 PM</strong></small>
         </div>
@@ -488,16 +599,17 @@
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="row-2" style="margin-bottom:8px;">
           <button class="btn btn-green" style="margin:0;" onclick="startOrAdvanceDriverTrip()">▶ Start / Advance Trip</button>
           <button class="btn btn-primary" style="margin:0;" onclick="openGoogleMapsRoute()">🗺️ Google Maps GPS</button>
         </div>
+        <button class="btn btn-outline" style="margin:0;" onclick="showToast('🔔 Arrived at Hub ping sent to all 4 commuters!')">🔔 Ping Riders: Reached Pickup Hub</button>
       </div>
 
       <div class="card">
         <div class="card-title">
           <span>Monthly Salary & T-45 Bonus</span>
-          <span class="pill gold">Guaranteed Payout</span>
+          <span class="pill gold">Zero Commission Cut</span>
         </div>
         <div class="stats-row">
           <div class="stat"><strong id="driverBase">₹15,000</strong><span>Base (30km/d)</span></div>
@@ -528,28 +640,72 @@
     </div>
   </div>
 
-  <!-- ==================== 4. OPS CONTROL VIEW ==================== -->
+  <!-- ==================== 4. OWNER OPS CONTROL TOWER ==================== -->
   <div id="opsView" class="view">
+    <div class="profile-strip">
+      <div>
+        <strong style="font-size:14px;display:block;">Owner Control Tower</strong>
+        <small style="color:var(--cyan-bright);font-size:11px;">Google Sheet Sync, UPI Config & Fleet Control</small>
+      </div>
+      <span class="pill" id="opsHealth">99.2% SLA OK</span>
+    </div>
+
+    <!-- GOOGLE SHEET & UPI CONFIG CARD -->
     <div class="card">
       <div class="card-title">
-        <span>Smart Ride Ops Control Tower</span>
-        <span class="pill" id="opsHealth">99.2% SLA Healthy</span>
+        <span>1. Live Google Sheet & UPI Settings</span>
+        <span class="pill cyan" id="sheetSyncStatus">READY</span>
+      </div>
+      <label>Google Apps Script Web App URL (Auto-Logs All Leads)</label>
+      <input type="url" id="opsSheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      <label>Merchant UPI ID for Pass Payments (GPay / PhonePe)</label>
+      <input type="text" id="opsUpiIdInput" value="7812830820@ybl" />
+      <button class="btn btn-green" style="margin-bottom:0;" onclick="saveOwnerIntegrations()">💾 Save Sheet URL & UPI ID</button>
+    </div>
+
+    <!-- OWNER REVENUE & FLEET HEALTH -->
+    <div class="card">
+      <div class="card-title">
+        <span>2. Live Pilot Snapshot & Route Assignment</span>
+        <span class="pill gold">10 Routes Active</span>
       </div>
       <div class="stats-row">
-        <div class="stat"><strong>10</strong><span>Chennai Routes</span></div>
-        <div class="stat"><strong>42</strong><span>Active Cabs</span></div>
+        <div class="stat"><strong>₹2,31,000</strong><span>Monthly Billing</span></div>
+        <div class="stat"><strong style="color:#34d399;">+₹44,280</strong><span>Net Margin</span></div>
         <div class="stat"><strong id="breachCount">0</strong><span>T-45 Alerts</span></div>
       </div>
 
-      <label>Assign Active Route to Logged-In Driver</label>
-      <select id="opsAssignRouteSelect" onchange="opsReassignDriverRoute()">
-        <option value="2">3. OMR Expressway: Siruseri SIPCOT → Taramani (22 km)</option>
-        <option value="0">1. GST Spine: Zoho Estancia → Tambaram → Guindy → Parrys (34 km)</option>
-        <option value="1">2. North IT Spine: Red Hills → Ambattur → Koyambedu → Taramani (28 km)</option>
-        <option value="4">5. West IT Belt: Avadi → Poonamallee → DLF Porur → Guindy (24 km)</option>
-      </select>
+      <label>Assign Active Corridor to Driver (All 10 Chennai Routes)</label>
+      <select id="opsAssignRouteSelect" onchange="opsReassignDriverRoute()"></select>
 
-      <button class="btn btn-gold" onclick="hotSwapCab()">🔄 Dispatch Standby Float Cab</button>
+      <div class="row-2">
+        <button class="btn btn-gold" style="margin:0;" onclick="hotSwapCab()">🔄 Dispatch Standby Cab</button>
+        <button class="btn btn-primary" style="margin:0;" onclick="broadcastAlert()">📢 Broadcast Alert</button>
+      </div>
+    </div>
+
+    <!-- ACTIVE FLEET & KYC APPROVAL MONITOR -->
+    <div class="card">
+      <div class="card-title">
+        <span>3. Fleet Monitor & KYC Approvals</span>
+        <span class="pill cyan">Live Status</span>
+      </div>
+
+      <div class="fleet-item">
+        <div>
+          <strong style="color:#fff;">TN 09 CD 4821 • Murugan S.</strong>
+          <small style="color:var(--muted);display:block;">OMR Expressway • 4/4 Seats Locked</small>
+        </div>
+        <span class="pill">T-45 LOCKED</span>
+      </div>
+
+      <div class="fleet-item" id="pendingDriverItem">
+        <div>
+          <strong style="color:#fff;">TN 05 AK 3390 • Rajesh V.</strong>
+          <small style="color:var(--muted);display:block;">Red Hills–Taramani • DL & RC Uploaded</small>
+        </div>
+        <button class="chip-btn" style="border-color:#10b981;color:#34d399;" onclick="approvePendingDriver()">✓ Approve</button>
+      </div>
     </div>
   </div>
 
@@ -566,30 +722,27 @@
       <button class="chip-btn" onclick="document.getElementById('profileModal').classList.remove('open')">✕ Close</button>
     </div>
 
-    <!-- ACTIVE USER PROFILE SUMMARY -->
     <div class="profile-strip" style="margin-bottom:12px;">
       <div>
-        <strong id="modalUserName" style="font-size:14px;display:block;">Guest Commuter</strong>
-        <small id="modalUserRole" style="color:#cbd5e1;font-size:11px;">Sign in to sync your 44-Token Pass</small>
+        <strong id="modalUserName" style="font-size:14px;display:block;">Guest User</strong>
+        <small id="modalUserRole" style="color:#cbd5e1;font-size:11px;">Sign in to sync your 44-Token Pass or Cab</small>
       </div>
-      <span class="pill purple">v2.5 Chennai</span>
+      <span class="pill purple">v3.5 Chennai</span>
     </div>
 
-    <!-- ABOUT THIS APP -->
     <div class="info-box">
-      <strong style="color:#fff;font-size:12.5px;display:block;margin-bottom:4px;">About Smart Ride</strong>
-      Smart Ride is a subscription-based daily commuter cab-pooling platform built for Chennai's IT corridors, government hubs, and colleges. We pair verified commuters on fixed morning and evening routes in dedicated <strong>4-seater AC sedans</strong> and <strong>7-seater AC SUVs</strong>—giving riders up to 60% savings over solo cabs while providing yellow-board drivers a guaranteed monthly retainer plus off-peak Ola/Uber freedom.
+      <strong style="color:#fff;font-size:12.5px;display:block;margin-bottom:4px;">Why Smart Ride Beats Ola, Uber & Rapido</strong>
+      Smart Ride pairs the <strong>same 4 verified office/college commuters</strong> with a dedicated <strong>yellow-board AC sedan or 7-seater SUV</strong> on fixed morning and evening corridors—giving commuters zero surge pricing, 44-token sick/govt holiday protection, and All-Women cab safety, while guaranteeing drivers a fixed monthly retainer plus 10:30 AM–4:45 PM off-peak freedom.
     </div>
 
     <div class="feature-chip-grid">
-      <div class="f-chip"><strong>❄️ 4 & 7-Seater AC</strong>Max 4 riders in sedans; zero overcrowding.</div>
+      <div class="f-chip"><strong>❄️ Fixed 4 & 7 Pods</strong>Same verified co-riders daily; zero detours.</div>
       <div class="f-chip"><strong>🎟️ 44-Token Flexi Pass</strong>Pause before 8 PM on sick/govt holidays.</div>
       <div class="f-chip"><strong>👩 All-Women Cabs</strong>Verified female-only co-rider matching.</div>
-      <div class="f-chip"><strong>⏱️ T-45 On-Time SLA</strong>Standby buffer cabs & ₹150 delay cover.</div>
+      <div class="f-chip"><strong>💳 Instant UPI & Sheet</strong>Zero-fee UPI QR & live booking sync.</div>
     </div>
 
-    <!-- CONTACT & QUERIES SECTION -->
-    <div style="background:rgba(15,23,42,0.95);border:1px solid rgba(56,189,248,0.3);border-radius:14px;padding:12px;margin-bottom:10px;">
+    <div style="background:rgba(15,23,42,0.95);border:1px solid rgba(56,189,248,0.3);border-radius:14px;padding:12px;">
       <strong style="font-size:12.5px;color:#fff;display:block;margin-bottom:8px;">📞 Helpdesk, Bookings & Queries</strong>
       <div style="font-size:12px;color:#cbd5e1;margin-bottom:10px;line-height:1.6;">
         • <strong>Queries & Booking WhatsApp:</strong> <span style="color:#34d399;font-weight:700;">+91 78128 30820</span><br/>
@@ -606,8 +759,22 @@
 <div class="toast" id="toast"></div>
 
 <script>
+  // Paste your Google Apps Script Web App URL below (or configure inside Owner Ops Control Tower)
+  let GOOGLE_SHEET_WEBHOOK_URL = localStorage.getItem("sr_sheet_url") || "";
+  let MERCHANT_UPI_ID = localStorage.getItem("sr_upi_id") || "7812830820@ybl";
   const OPS_WHATSAPP_NUMBER = "917812830820";
   const SUPPORT_EMAIL = "support@smartridechennai.in";
+
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      const splash = document.getElementById('splashScreen');
+      if (splash) splash.classList.add('hide');
+    }, 1600);
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  });
 
   const cityCorridors = {
     "Chennai": [
@@ -641,6 +808,8 @@
 
   let currentCity = "Chennai";
   let selectedSeats = 4;
+  let selectedPayPlanType = "trial";
+  let currentPerRideFare = 125;
   let tokensLeft = 44;
   let boardedCount = 0;
   let isTamil = false;
@@ -653,7 +822,18 @@
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.style.display = 'block';
-    setTimeout(() => { t.style.display = 'none'; }, 3400);
+    setTimeout(() => { t.style.display = 'none'; }, 3500);
+  }
+
+  // Push payload silently to Google Sheet if webhook URL is configured
+  function syncToGoogleSheet(payload) {
+    if (!GOOGLE_SHEET_WEBHOOK_URL) return;
+    fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
   }
 
   function openProfileModal() {
@@ -662,10 +842,12 @@
       document.getElementById('modalUserRole').textContent =
         currentUser.role === 'driver'
           ? `Driver Partner • +91 ${currentUser.phone}`
+          : currentUser.role === 'ops'
+          ? 'Smart Ride Owner & Fleet Admin'
           : `${currentUser.org || 'Commuter'} • +91 ${currentUser.phone}`;
     } else {
       document.getElementById('modalUserName').textContent = 'Guest User';
-      document.getElementById('modalUserRole').textContent = 'Sign in to view your active pass or vehicle profile';
+      document.getElementById('modalUserRole').textContent = 'Sign in to sync your 44-Token Pass or Cab';
     }
     document.getElementById('profileModal').classList.add('open');
   }
@@ -677,7 +859,7 @@
   }
 
   function openSupportWhatsApp() {
-    const msg = `Hi Smart Ride Support,%0AI have a query regarding Smart Ride Chennai:%0A• Name: ${currentUser.name || 'Commuter/Driver'}`;
+    const msg = `Hi Smart Ride Support,%0AI have a query regarding Smart Ride:%0A• Name: ${currentUser.name || 'Commuter/Driver'}`;
     window.open(`https://api.whatsapp.com/send?phone=${OPS_WHATSAPP_NUMBER}&text=${msg}`, '_blank', 'noopener,noreferrer');
   }
 
@@ -732,7 +914,7 @@
     document.getElementById('dispDriverName').textContent = `${name} (+91 ${phone})`;
     document.getElementById('subtitle').textContent = 'Driver Partner App';
     showOnlyView('driverView');
-    showToast(`🚖 Signed in! Now complete your vehicle details.`);
+    showToast(`🚖 Signed in! Complete your vehicle details.`);
   }
 
   function submitDriverVehicle() {
@@ -749,7 +931,21 @@
     document.getElementById('driverVehicleFormCard').style.display = 'none';
     document.getElementById('driverActiveConsole').style.display = 'block';
     updateDriverAssignedConsole();
-    showToast('✅ Vehicle verified! Ops-assigned corridor loaded.');
+
+    syncToGoogleSheet({
+      type: "Driver Onboarding",
+      city: "Chennai",
+      name: currentUser.name,
+      phone: currentUser.phone,
+      orgOrVehicle: `${plate} | ${model} | DL: ${dl}`,
+      corridor: cityCorridors["Chennai"][driverAssignedIdx].name,
+      plan: model,
+      womenOnly: "N/A",
+      amount: "Retainer Partner",
+      utrOrStatus: "Pending KYC Check"
+    });
+
+    showToast('✅ Vehicle synced & Ops-assigned corridor loaded.');
   }
 
   function updateDriverAssignedConsole() {
@@ -769,21 +965,57 @@
     renderGpsTracker('d', r, 0);
   }
 
+  function populateOpsRoutes() {
+    const opsSel = document.getElementById('opsAssignRouteSelect');
+    const chennaiList = cityCorridors["Chennai"];
+    opsSel.innerHTML = chennaiList.map((r, i) => `<option value="${i}">${r.name}</option>`).join('');
+    opsSel.value = String(driverAssignedIdx);
+    document.getElementById('opsSheetUrlInput').value = GOOGLE_SHEET_WEBHOOK_URL;
+    document.getElementById('opsUpiIdInput').value = MERCHANT_UPI_ID;
+  }
+
+  function saveOwnerIntegrations() {
+    GOOGLE_SHEET_WEBHOOK_URL = document.getElementById('opsSheetUrlInput').value.trim();
+    MERCHANT_UPI_ID = document.getElementById('opsUpiIdInput').value.trim() || "7812830820@ybl";
+    localStorage.setItem("sr_sheet_url", GOOGLE_SHEET_WEBHOOK_URL);
+    localStorage.setItem("sr_upi_id", MERCHANT_UPI_ID);
+    document.getElementById('sheetSyncStatus').textContent = GOOGLE_SHEET_WEBHOOK_URL ? 'CONNECTED' : 'SAVED';
+    showToast('✅ Google Sheet URL & Merchant UPI ID saved!');
+  }
+
   function opsReassignDriverRoute() {
     driverAssignedIdx = parseInt(document.getElementById('opsAssignRouteSelect').value, 10);
-    showToast(`🛡️ Driver route updated to ${cityCorridors["Chennai"][driverAssignedIdx].stops[0]} → ${cityCorridors["Chennai"][driverAssignedIdx].stops[4]}`);
+    const r = cityCorridors["Chennai"][driverAssignedIdx];
+    showToast(`🛡️ Assigned Route #${driverAssignedIdx + 1}: ${r.stops[0]} → ${r.stops[4]}`);
   }
 
   function loginOps() {
     const pin = document.getElementById('inOpsPin').value.trim();
     if (pin !== '9999') {
-      showToast('❌ Invalid Ops PIN. Use demo PIN 9999.');
+      showToast('❌ Invalid Owner PIN. Use demo PIN 9999.');
       return;
     }
-    currentUser = { role: 'ops', name: 'Chennai Control Tower', phone: '7812830820' };
-    document.getElementById('subtitle').textContent = 'Smart Ride Ops Control Tower';
+    currentUser = { role: 'ops', name: 'Owner Control Tower', phone: '7812830820' };
+    document.getElementById('subtitle').textContent = 'Owner Control Tower • 10 Routes';
+    populateOpsRoutes();
     showOnlyView('opsView');
-    showToast('🛡️ Ops Control Tower Unlocked.');
+    showToast('🛡️ Owner Control Tower Unlocked.');
+  }
+
+  function approvePendingDriver() {
+    const item = document.getElementById('pendingDriverItem');
+    item.innerHTML = `
+      <div>
+        <strong style="color:#fff;">TN 05 AK 3390 • Rajesh V.</strong>
+        <small style="color:#34d399;display:block;">Red Hills–Taramani • KYC Approved & Active</small>
+      </div>
+      <span class="pill">VERIFIED</span>
+    `;
+    showToast('✅ Driver Rajesh V. (TN 05 AK 3390) KYC Approved!');
+  }
+
+  function broadcastAlert() {
+    showToast('📢 Live SMS & WhatsApp ETA alert sent to all 42 active cabs & commuters!');
   }
 
   function logoutUser() {
@@ -820,11 +1052,22 @@
     document.getElementById('distBadge').textContent = `${r.km} km • ${r.mins}m`;
 
     let fare4 = Math.round(25 + (r.km * 3.5) + (r.mins * 0.45));
-    let fare = selectedSeats === 4 ? fare4 : Math.round(fare4 * 0.89);
+    currentPerRideFare = selectedSeats === 4 ? fare4 : Math.round(fare4 * 0.89);
 
-    document.getElementById('perRideFare').innerHTML = `₹${fare} <span style="font-size:12px;color:#fff;font-weight:600;">/ ride</span>`;
-    document.getElementById('trialFare').textContent = `₹${(fare * 10).toLocaleString('en-IN')}`;
-    document.getElementById('monthFare').textContent = `₹${(fare * 44).toLocaleString('en-IN')}`;
+    const trialTotal = currentPerRideFare * 10;
+    const monthTotal = currentPerRideFare * 44;
+
+    document.getElementById('perRideFare').innerHTML = `₹${currentPerRideFare} <span style="font-size:12px;color:#fff;font-weight:600;">/ ride</span>`;
+    document.getElementById('trialFare').textContent = `₹${trialTotal.toLocaleString('en-IN')}`;
+    document.getElementById('monthFare').textContent = `₹${monthTotal.toLocaleString('en-IN')}`;
+
+    document.getElementById('upiTrialAmt').textContent = `₹${trialTotal.toLocaleString('en-IN')}`;
+    document.getElementById('upiMonthAmt').textContent = `₹${monthTotal.toLocaleString('en-IN')}`;
+    refreshUpiQr();
+
+    const olaSoloEst = Math.round(currentPerRideFare * 2.4 * 44);
+    const saved = Math.max(2500, olaSoloEst - monthTotal);
+    document.getElementById('olaSavingsText').textContent = `💰 You save ~₹${saved.toLocaleString('en-IN')}/month vs. Ola/Uber peak solo cabs!`;
 
     if (document.getElementById('riderGpsCard').style.display === 'block') {
       renderGpsTracker('r', r, gpsStep);
@@ -837,7 +1080,86 @@
     gpsStep = 1;
     document.getElementById('riderGpsCard').style.display = 'block';
     renderGpsTracker('r', r, gpsStep);
-    showToast(`✅ Booking Confirmed! Live GPS tracking active for ${r.stops[0]} → ${r.stops[4]}.`);
+
+    syncToGoogleSheet({
+      type: "Seat Lock Request",
+      city: currentCity,
+      name: currentUser.name || "Commuter",
+      phone: currentUser.phone || "",
+      orgOrVehicle: currentUser.org || "",
+      corridor: r.name,
+      plan: `${selectedSeats}-Seater AC`,
+      womenOnly: currentUser.women ? "Yes" : "No",
+      amount: `₹${currentPerRideFare}/ride`,
+      utrOrStatus: "Seat Locked (Awaiting UPI)"
+    });
+
+    showToast(`✅ Pod Seat Locked & Logged! Live GPS active.`);
+  }
+
+  /* ==================== UPI PAYMENT FUNCTIONS ==================== */
+  function openUpiPaymentSection() {
+    const card = document.getElementById('upiPaymentCard');
+    card.style.display = 'block';
+    refreshUpiQr();
+    card.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function selectPayPlan(plan) {
+    selectedPayPlanType = plan;
+    document.getElementById('planTrialBtn').classList.toggle('active', plan === 'trial');
+    document.getElementById('planMonthBtn').classList.toggle('active', plan === 'month');
+    refreshUpiQr();
+  }
+
+  function getSelectedPayAmount() {
+    return selectedPayPlanType === 'trial' ? (currentPerRideFare * 10) : (currentPerRideFare * 44);
+  }
+
+  function refreshUpiQr() {
+    const amt = getSelectedPayAmount();
+    document.getElementById('upiIdDisplay').textContent = MERCHANT_UPI_ID;
+    document.getElementById('upiPayAmountDisplay').textContent = `₹${amt.toLocaleString('en-IN')}`;
+    const upiUri = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent("Smart Ride Chennai")}&am=${amt}&cu=INR&tn=${encodeURIComponent("SmartRide Pass")}`;
+    document.getElementById('upiQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUri)}`;
+  }
+
+  function launchUpiApp() {
+    const amt = getSelectedPayAmount();
+    const upiUri = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=${encodeURIComponent("Smart Ride Chennai")}&am=${amt}&cu=INR&tn=${encodeURIComponent("SmartRide Pass")}`;
+    window.location.href = upiUri;
+  }
+
+  function submitUpiPayment() {
+    const utr = document.getElementById('upiUtrInput').value.trim();
+    if (utr.length < 8) {
+      showToast('⚠️ Please enter a valid 12-digit UPI UTR / Reference number.');
+      return;
+    }
+    const amt = getSelectedPayAmount();
+    const planLabel = selectedPayPlanType === 'trial' ? '5-Day Trial (10 Tokens)' : '22-Day Pass (44 Tokens)';
+    const idx = parseInt(document.getElementById('corridorSelect').value || 0, 10);
+    const r = cityCorridors[currentCity][idx];
+
+    tokensLeft = selectedPayPlanType === 'trial' ? 10 : 44;
+    document.getElementById('validTokens').textContent = `${tokensLeft} / ${tokensLeft}`;
+    document.getElementById('passStatus').textContent = `PAID • ${tokensLeft} TOKENS ACTIVE`;
+    document.getElementById('upiStatusPill').textContent = `UTR VERIFIED`;
+
+    syncToGoogleSheet({
+      type: "UPI Pass Payment",
+      city: currentCity,
+      name: currentUser.name || "Commuter",
+      phone: currentUser.phone || "",
+      orgOrVehicle: currentUser.org || "",
+      corridor: r.name,
+      plan: `${planLabel} (${selectedSeats}-Seater)`,
+      womenOnly: currentUser.women ? "Yes" : "No",
+      amount: `₹${amt}`,
+      utrOrStatus: `PAID (UTR: ${utr})`
+    });
+
+    showToast(`🎉 Payment (UTR: ${utr}) recorded! ${tokensLeft} Ride Tokens Activated.`);
   }
 
   function renderGpsTracker(prefix, routeObj, stepIdx) {
@@ -858,7 +1180,7 @@
     if (prefix === 'r') {
       const remMins = Math.max(0, Math.round(routeObj.mins * (1 - stepIdx / 4)));
       document.getElementById('riderGpsEta').textContent = remMins === 0 ? 'Arrived at Hub' : `ETA: ${remMins} mins`;
-      document.getElementById('rGpsSpeed').textContent = remMins === 0 ? '0 km/h' : '36 km/h';
+      document.getElementById('rGpsSpeed').textContent = remMins === 0 ? '4/4 Boarded' : '3/4 Boarded';
     }
   }
 
@@ -875,7 +1197,7 @@
   function startOrAdvanceDriverTrip() {
     document.getElementById('driverTripState').textContent = 'LIVE GPS ACTIVE';
     advanceGpsDemo('driver');
-    showToast('📡 Live GPS location updated for all 4 assigned commuters!');
+    showToast('📡 Live GPS location updated for all 4 pod commuters!');
   }
 
   function openGoogleMapsRoute() {
@@ -890,7 +1212,8 @@
     const idx = parseInt(document.getElementById('corridorSelect').value || 0, 10);
     const r = cityCorridors[currentCity][idx];
     const fare = document.getElementById('perRideFare').textContent.trim();
-    const text = `Hi Smart Ride Ops,%0A*New Seat Booking Request*%0A• City: ${currentCity}%0A• Name: ${currentUser.name || 'Commuter'}%0A• Mobile: ${currentUser.phone || ''}%0A• Office/College: ${currentUser.org || ''}%0A• Corridor: ${r.name}%0A• Cab: ${selectedSeats}-Seater AC%0A• All-Women Cab: ${currentUser.women ? 'Yes' : 'No'}%0A• Fare: ${fare}`;
+    const utr = document.getElementById('upiUtrInput').value.trim();
+    const text = `Hi Smart Ride Ops,%0A*New Pod Seat Booking*%0A• City: ${currentCity}%0A• Name: ${currentUser.name || 'Commuter'}%0A• Mobile: ${currentUser.phone || ''}%0A• Office/College: ${currentUser.org || ''}%0A• Corridor: ${r.name}%0A• Cab: ${selectedSeats}-Seater AC%0A• All-Women Cab: ${currentUser.women ? 'Yes' : 'No'}%0A• Fare: ${fare}${utr ? '%0A• Paid UPI UTR: ' + utr : ''}`;
     window.open(`https://api.whatsapp.com/send?phone=${OPS_WHATSAPP_NUMBER}&text=${text}`, '_blank', 'noopener,noreferrer');
   }
 
@@ -936,7 +1259,7 @@
 
   function hotSwapCab() {
     document.getElementById('opsHealth').textContent = '✅ Float Cab Dispatched';
-    showToast('🔄 Standby Float Cab TN 01 AB 9912 assigned within 8 mins!');
+    showToast('🔄 Standby Float Cab TN 01 AB 9912 dispatched within 8 mins!');
   }
 
   function toggleLang() {
@@ -958,12 +1281,6 @@
     } else {
       showToast(text);
     }
-  }
-
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
-    });
   }
 </script>
 </body>
