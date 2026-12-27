@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Smart Ride — Daily AC Office & College Cab Pool</title>
+  <title>Smart Ride v6.0 — New Year 2027 Chennai AC Cab Pool</title>
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#06b6d4">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,9 +11,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #040711;
-      --card: rgba(15, 23, 42, 0.88);
-      --border: rgba(56, 189, 248, 0.24);
+      --bg: #03060f;
+      --card: rgba(13, 21, 39, 0.82);
+      --border: rgba(56, 189, 248, 0.25);
       --cyan: #06b6d4;
       --cyan-bright: #38bdf8;
       --purple: #8b5cf6;
@@ -27,27 +27,39 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     body {
       background: var(--bg);
-      background-image:
-        radial-gradient(circle at 12% 8%, rgba(6, 182, 212, 0.18) 0%, transparent 38%),
-        radial-gradient(circle at 88% 22%, rgba(139, 92, 246, 0.16) 0%, transparent 40%),
-        radial-gradient(circle at 50% 92%, rgba(245, 158, 11, 0.12) 0%, transparent 42%);
-      color: var(--text); max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 48px; overflow-x: hidden;
+      color: var(--text); max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 52px; overflow-x: hidden;
+      position: relative;
     }
 
+    /* GLOWING AURORA BACKGROUND */
+    .aurora-bg {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(6, 182, 212, 0.26) 0%, transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(139, 92, 246, 0.24) 0%, transparent 42%),
+        radial-gradient(circle at 50% 88%, rgba(245, 158, 11, 0.16) 0%, transparent 46%);
+      animation: auroraFloat 10s ease-in-out infinite alternate;
+    }
+    @keyframes auroraFloat {
+      0% { filter: hue-rotate(0deg) brightness(1); transform: scale(1); }
+      100% { filter: hue-rotate(14deg) brightness(1.08); transform: scale(1.04); }
+    }
+
+    /* MOVING CAR SPLASH */
     #splashScreen {
       position: fixed; inset: 0; z-index: 999;
-      background: radial-gradient(circle at center, #0c162d 0%, #03060e 100%);
+      background: radial-gradient(circle at center, #0c1832 0%, #03060e 100%);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       transition: opacity 0.4s ease, visibility 0.4s ease;
     }
     #splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
     .splash-title {
-      font-size: 26px; font-weight: 900; letter-spacing: 0.6px; margin-top: 14px;
+      font-size: 27px; font-weight: 900; letter-spacing: 0.7px; margin-top: 14px;
       background: linear-gradient(90deg, #fff, #38bdf8, #fbbf24);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .splash-sub { font-size: 11.5px; color: var(--cyan-bright); margin-top: 4px; font-weight: 600; }
-    .road-stage { width: 260px; height: 64px; position: relative; overflow: hidden; border-bottom: 2px solid rgba(56, 189, 248, 0.45); }
+    .road-stage { width: 260px; height: 64px; position: relative; overflow: hidden; border-bottom: 2px solid rgba(56, 189, 248, 0.5); }
     .road-dashes {
       position: absolute; bottom: 6px; left: 0; width: 200%; height: 2px;
       background: repeating-linear-gradient(90deg, #38bdf8 0 18px, transparent 18px 34px);
@@ -57,10 +69,11 @@
     .moving-car { position: absolute; bottom: 10px; left: -70px; width: 68px; height: 32px; animation: carDrive 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     @keyframes carDrive { 0% { left: -70px; } 55% { left: 96px; } 100% { left: 270px; } }
 
+    /* HEADER */
     header {
       position: sticky; top: 0; z-index: 60;
-      background: rgba(4, 7, 17, 0.92); backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.2); padding: 10px 12px;
+      background: rgba(3, 6, 15, 0.86); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25); padding: 10px 12px;
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
     .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -68,6 +81,7 @@
       width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(135deg, #06b6d4, #8b5cf6 55%, #f59e0b);
       display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; font-size: 14px; flex-shrink: 0;
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.45);
     }
     .brand h1 {
       font-size: 15px; font-weight: 900; white-space: nowrap;
@@ -79,71 +93,135 @@
       background: rgba(30, 41, 59, 0.78); border: 1px solid rgba(56, 189, 248, 0.4); color: var(--cyan-bright);
       padding: 6px 9px; border-radius: 18px; font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
-    .chip-btn.profile-trigger { border-color: rgba(139, 92, 246, 0.6); color: #c4b5fd; background: rgba(139, 92, 246, 0.16); }
-    .chip-btn.logout-btn { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; background: rgba(239, 68, 68, 0.14); display: none; }
+    .chip-btn.profile-trigger { border-color: rgba(139, 92, 246, 0.65); color: #ddd6fe; background: rgba(139, 92, 246, 0.2); }
+    .chip-btn.logout-btn { border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; background: rgba(239, 68, 68, 0.16); display: none; }
 
     .container { padding: 14px; }
     .view { display: none; animation: fadeIn 0.25s ease; }
     .view.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
+    /* NEW YEAR 2027 LAUNCH BANNER */
+    .ny-banner {
+      background: linear-gradient(120deg, rgba(245, 158, 11, 0.24), rgba(139, 92, 246, 0.26), rgba(6, 182, 212, 0.24));
+      border: 1px solid rgba(251, 191, 36, 0.55); border-radius: 16px; padding: 11px 13px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.18);
+    }
+    .ny-banner strong { font-size: 12.5px; color: #fde68a; display: block; }
+    .ny-banner small { font-size: 10.5px; color: #e2e8f0; display: block; }
+    .ny-badge {
+      background: linear-gradient(135deg, #f59e0b, #ec4899); color: #fff; font-size: 9.5px; font-weight: 900;
+      padding: 4px 8px; border-radius: 14px; white-space: nowrap; flex-shrink: 0;
+    }
+
     .card {
-      background: var(--card); backdrop-filter: blur(14px);
+      background: var(--card); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 14px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
     .card-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .pill { font-size: 10px; padding: 3px 9px; border-radius: 20px; font-weight: 700; white-space: nowrap; background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
-    .pill.gold { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); }
-    .pill.purple { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.45); }
-    .pill.cyan { background: rgba(6, 182, 212, 0.18); color: #38bdf8; border-color: rgba(6, 182, 212, 0.45); }
+    .pill { font-size: 10px; padding: 3px 9px; border-radius: 20px; font-weight: 700; white-space: nowrap; background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .pill.gold { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border-color: rgba(245, 158, 11, 0.45); }
+    .pill.purple { background: rgba(139, 92, 246, 0.22); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.48); }
+    .pill.cyan { background: rgba(6, 182, 212, 0.18); color: #38bdf8; border-color: rgba(6, 182, 212, 0.48); }
 
     label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
     select, input[type="text"], input[type="tel"], input[type="number"], input[type="password"] {
-      width: 100%; background: rgba(4, 7, 17, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
-      color: var(--text); padding: 10px 10px; border-radius: 12px; font-size: 12.5px; margin-bottom: 10px; outline: none;
+      width: 100%; background: rgba(3, 6, 15, 0.85); border: 1px solid rgba(148, 163, 184, 0.26);
+      color: var(--text); padding: 10px; border-radius: 12px; font-size: 12.5px; margin-bottom: 10px; outline: none;
     }
+    select:focus, input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.16); }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
     .hero-banner {
-      background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(139, 92, 246, 0.22), rgba(245, 158, 11, 0.15));
-      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 18px; padding: 14px; margin-bottom: 14px;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(139, 92, 246, 0.24), rgba(245, 158, 11, 0.14));
+      border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 18px; padding: 14px; margin-bottom: 12px;
     }
     .hero-banner h2 { font-size: 15px; font-weight: 900; margin-bottom: 4px; color: #fff; }
     .hero-banner p { font-size: 11.5px; color: #cbd5e1; line-height: 1.45; }
 
     .role-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 14px; }
     .role-tab {
-      background: rgba(4, 7, 17, 0.7); border: 1.5px solid rgba(148, 163, 184, 0.2); color: var(--muted);
+      background: rgba(3, 6, 15, 0.72); border: 1.5px solid rgba(148, 163, 184, 0.2); color: var(--muted);
       padding: 10px 6px; border-radius: 13px; font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: center;
     }
-    .role-tab.active { border-color: var(--cyan); background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(139, 92, 246, 0.2)); color: #fff; }
+    .role-tab.active {
+      border-color: var(--cyan); background: linear-gradient(135deg, rgba(6, 182, 212, 0.28), rgba(139, 92, 246, 0.22));
+      color: #fff; box-shadow: 0 4px 16px rgba(6, 182, 212, 0.22);
+    }
     .login-form { display: none; }
     .login-form.active { display: block; }
 
     .toggle-row {
       display: flex; align-items: center; justify-content: space-between;
-      background: linear-gradient(90deg, rgba(236, 72, 153, 0.14), rgba(139, 92, 246, 0.1));
-      border: 1px solid rgba(236, 72, 153, 0.38); padding: 10px 12px; border-radius: 13px; margin-bottom: 12px;
+      background: linear-gradient(90deg, rgba(236, 72, 153, 0.16), rgba(139, 92, 246, 0.12));
+      border: 1px solid rgba(236, 72, 153, 0.4); padding: 10px 12px; border-radius: 13px; margin-bottom: 12px;
     }
     .toggle-row span { font-size: 12px; font-weight: 700; color: #f9a8d4; }
     .toggle-row small { display: block; font-size: 10px; color: var(--muted); font-weight: 400; }
 
     .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
     .f-box {
-      background: rgba(4, 7, 17, 0.72); border: 1px solid rgba(56, 189, 248, 0.22);
+      background: rgba(3, 6, 15, 0.72); border: 1px solid rgba(56, 189, 248, 0.24);
       border-radius: 13px; padding: 11px; font-size: 11px; line-height: 1.4; color: #cbd5e1;
     }
     .f-box strong { display: block; color: var(--cyan-bright); font-size: 12px; margin-bottom: 3px; }
-    .home-footer { text-align: center; font-size: 11px; color: var(--muted); padding: 8px 4px 12px; line-height: 1.6; }
+    .home-footer { text-align: center; font-size: 11px; color: var(--muted); padding: 6px 4px 10px; line-height: 1.6; }
 
     .cab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     .cab-option {
-      background: rgba(4, 7, 17, 0.75); border: 1.5px solid rgba(148, 163, 184, 0.2); border-radius: 14px;
+      background: rgba(3, 6, 15, 0.75); border: 1.5px solid rgba(148, 163, 184, 0.22); border-radius: 14px;
       padding: 10px; cursor: pointer; text-align: left; color: var(--text);
     }
-    .cab-option.selected { border-color: var(--cyan); background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(139, 92, 246, 0.15)); }
+    .cab-option.selected { border-color: var(--cyan); background: linear-gradient(135deg, rgba(6, 182, 212, 0.24), rgba(139, 92, 246, 0.16)); }
     .cab-option strong { display: block; font-size: 13px; margin-bottom: 2px; }
     .cab-option small { color: var(--muted); font-size: 11px; display: block; }
+
+    /* INTERACTIVE CABIN SEAT MAP */
+    .cabin-wrap {
+      background: rgba(3, 6, 15, 0.85); border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 15px; padding: 12px; margin-bottom: 12px;
+    }
+    .cabin-legend { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-bottom: 9px; }
+    .cabin-grid { display: grid; gap: 8px; max-width: 260px; margin: 0 auto; }
+    .cabin-row { display: grid; gap: 8px; }
+    .cabin-row.cols-2 { grid-template-columns: 1fr 1fr; }
+    .cabin-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .seat-btn {
+      background: rgba(15, 23, 42, 0.9); border: 1.5px solid rgba(56, 189, 248, 0.35);
+      color: var(--text); padding: 9px 6px; border-radius: 11px; font-size: 10.5px; font-weight: 700;
+      cursor: pointer; text-align: center; transition: all 0.18s ease;
+    }
+    .seat-btn.driver-seat {
+      background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #fbbf24; cursor: default;
+    }
+    .seat-btn.taken {
+      background: rgba(71, 85, 105, 0.35); border-color: rgba(148, 163, 184, 0.2); color: #64748b; cursor: not-allowed;
+    }
+    .seat-btn.selected {
+      background: linear-gradient(135deg, #06b6d4, #8b5cf6); border-color: #fff; color: #fff;
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.5);
+    }
+
+    /* CO2 & SAVINGS IMPACT CARD */
+    .impact-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(6, 182, 212, 0.14));
+      border: 1px solid rgba(16, 185, 129, 0.42); border-radius: 16px; padding: 12px; margin-bottom: 12px;
+    }
+    .impact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; }
+    .impact-cell { background: rgba(3, 6, 15, 0.65); padding: 9px; border-radius: 12px; }
+    .impact-cell strong { display: block; font-size: 16px; color: #34d399; }
+    .impact-cell small { font-size: 10px; color: #cbd5e1; }
+
+    /* REFERRAL STRIP */
+    .ref-box {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(236, 72, 153, 0.16));
+      border: 1px dashed rgba(196, 181, 253, 0.55); border-radius: 14px; padding: 11px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .ref-box strong { font-size: 12px; color: #fff; display: block; }
+    .ref-box small { font-size: 10px; color: #ddd6fe; }
 
     .price-box {
       background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(139, 92, 246, 0.16), rgba(245, 158, 11, 0.15));
@@ -152,24 +230,23 @@
     .price-main { display: flex; justify-content: space-between; align-items: baseline; }
     .price-main h2 { font-size: 27px; color: #fbbf24; font-weight: 900; }
     .price-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; padding-top: 9px; border-top: 1px dashed rgba(148, 163, 184, 0.25); font-size: 11px; }
-    .savings-strip { margin-top: 8px; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 9px; padding: 6px 9px; font-size: 11px; color: #6ee7b7; font-weight: 700; text-align: center; }
 
     .btn { width: 100%; padding: 11.5px; border-radius: 13px; border: none; font-weight: 800; font-size: 13px; cursor: pointer; margin-bottom: 8px; }
     .btn-primary { background: linear-gradient(135deg, #06b6d4, #3b82f6); color: #fff; }
     .btn-green { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
     .btn-gold { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
     .btn-purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; }
-    .btn-outline { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(148, 163, 184, 0.3); color: var(--text); }
+    .btn-outline { background: rgba(30, 41, 59, 0.55); border: 1px solid rgba(148, 163, 184, 0.3); color: var(--text); }
     .btn-danger { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; }
 
     .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    .stat { background: rgba(4, 7, 17, 0.75); padding: 10px 6px; border-radius: 12px; text-align: center; border: 1px solid rgba(56, 189, 248, 0.18); }
+    .stat { background: rgba(3, 6, 15, 0.75); padding: 10px 6px; border-radius: 12px; text-align: center; border: 1px solid rgba(56, 189, 248, 0.18); }
     .stat strong { display: block; font-size: 13.5px; color: var(--cyan-bright); }
     .stat span { font-size: 10px; color: var(--muted); }
 
     .profile-strip {
-      background: linear-gradient(135deg, rgba(6, 182, 212, 0.16), rgba(139, 92, 246, 0.16));
-      border: 1px solid rgba(56, 189, 248, 0.38); border-radius: 15px; padding: 12px 14px; margin-bottom: 14px;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(139, 92, 246, 0.18));
+      border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 15px; padding: 12px 14px; margin-bottom: 14px;
       display: flex; justify-content: space-between; align-items: center;
     }
 
@@ -178,7 +255,7 @@
       border-radius: 16px; padding: 14px; margin-bottom: 14px; display: none;
     }
     .bp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11.5px; margin-top: 8px; }
-    .bp-cell { background: rgba(4, 7, 17, 0.65); padding: 8px; border-radius: 9px; }
+    .bp-cell { background: rgba(3, 6, 15, 0.65); padding: 8px; border-radius: 9px; }
     .bp-cell small { display: block; font-size: 9.5px; color: var(--muted); }
 
     .upi-box {
@@ -188,12 +265,13 @@
     .qr-frame { background: #fff; padding: 8px; border-radius: 14px; display: inline-block; margin: 8px 0; }
     .qr-frame img { width: 150px; height: 150px; display: block; }
     .plan-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .plan-pill { background: rgba(4, 7, 17, 0.8); border: 1.5px solid rgba(148, 163, 184, 0.25); border-radius: 11px; padding: 8px; cursor: pointer; color: #fff; font-size: 11.5px; font-weight: 700; }
+    .plan-pill { background: rgba(3, 6, 15, 0.8); border: 1.5px solid rgba(148, 163, 184, 0.25); border-radius: 11px; padding: 8px; cursor: pointer; color: #fff; font-size: 11.5px; font-weight: 700; }
     .plan-pill.active { border-color: #a78bfa; background: rgba(139, 92, 246, 0.25); }
 
-    .gps-box { background: radial-gradient(circle at top right, rgba(6, 182, 212, 0.2), rgba(4, 7, 17, 0.92) 75%); border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 15px; padding: 12px; margin-bottom: 12px; }
+    .gps-box { background: radial-gradient(circle at top right, rgba(6, 182, 212, 0.2), rgba(3, 6, 15, 0.92) 75%); border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 15px; padding: 12px; margin-bottom: 12px; }
     .gps-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); margin-right: 5px; }
+    .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); margin-right: 5px; animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
     .gps-track-wrap { position: relative; padding: 18px 6px 10px; margin: 6px 0; }
     .gps-rail { height: 6px; background: #1e293b; border-radius: 4px; position: relative; }
     .gps-fill { height: 100%; width: 25%; background: linear-gradient(90deg, #06b6d4, #8b5cf6, #10b981); border-radius: 4px; transition: width 0.8s ease; }
@@ -203,11 +281,11 @@
     .gps-telemetry { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; background: rgba(15, 23, 42, 0.8); padding: 8px; border-radius: 10px; font-size: 11px; text-align: center; }
     .gps-telemetry strong { display: block; color: var(--text); font-size: 12px; }
 
-    .info-box { font-size: 11.5px; color: #cbd5e1; line-height: 1.55; background: rgba(4, 7, 17, 0.72); padding: 11px; border-radius: 12px; margin-bottom: 10px; border: 1px solid rgba(148, 163, 184, 0.18); }
+    .info-box { font-size: 11.5px; color: #cbd5e1; line-height: 1.55; background: rgba(3, 6, 15, 0.72); padding: 11px; border-radius: 12px; margin-bottom: 10px; border: 1px solid rgba(148, 163, 184, 0.18); }
     .timer-box { background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(234, 88, 12, 0.12)); border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 13px; padding: 10px; text-align: center; margin-bottom: 10px; }
     .timer-box strong { font-size: 22px; color: #fbbf24; display: block; }
 
-    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 4, 10, 0.82); backdrop-filter: blur(8px); z-index: 90; align-items: flex-end; justify-content: center; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 4, 10, 0.84); backdrop-filter: blur(8px); z-index: 90; align-items: flex-end; justify-content: center; }
     .modal-backdrop.open { display: flex; }
     .modal-sheet { background: #0b1120; border-top: 1px solid rgba(56, 189, 248, 0.45); border-radius: 24px 24px 0 0; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; padding: 18px 16px 28px; }
 
@@ -221,6 +299,7 @@
   </style>
 </head>
 <body>
+<div class="aurora-bg"></div>
 
 <div id="splashScreen">
   <div class="road-stage">
@@ -239,7 +318,7 @@
     </svg>
   </div>
   <div class="splash-title">SMART RIDE</div>
-  <div class="splash-sub">Chennai AI Office & College AC Cab Pool</div>
+  <div class="splash-sub">New Year 2027 Launch • Chennai AC Cab Pool</div>
 </div>
 
 <header>
@@ -261,6 +340,14 @@
 
   <!-- ==================== LOGIN VIEW ==================== -->
   <div id="loginView" class="view active">
+    <div class="ny-banner">
+      <div>
+        <strong>🎉 New Year 2027 Pilot Launch</strong>
+        <small>Lock your fixed zero-surge AC cab seat for January 2027</small>
+      </div>
+      <span class="ny-badge">BATCH 1 OPEN</span>
+    </div>
+
     <div class="hero-banner">
       <h2 id="heroHeading">Zero Surge. Same Co-Riders. Daily AC 🚘✨</h2>
       <p id="heroSub">Sign in once—your session stays active automatically until you tap Logout.</p>
@@ -303,8 +390,8 @@
       </div>
 
       <div id="form-ops" class="login-form">
-        <label>Owner / Ops Control Tower PIN (Demo PIN: 9999)</label>
-        <input type="password" id="inOpsPin" placeholder="Enter 4-digit Owner PIN (9999)" />
+        <label>Owner / Ops Control Tower PIN (Default: 9999)</label>
+        <input type="password" id="inOpsPin" placeholder="Enter 4-digit Owner PIN" />
         <button class="btn btn-green" onclick="loginOps()">Unlock Owner Control Tower →</button>
       </div>
     </div>
@@ -312,13 +399,13 @@
     <div class="card">
       <div class="card-title">
         <span>Why Smart Ride Chennai?</span>
-        <span class="pill gold">Pilot Live</span>
+        <span class="pill gold">v6.0 Live</span>
       </div>
       <div class="feature-grid">
-        <div class="f-box"><strong>❄️ Fixed 4 & 7 Pods</strong>Dedicated AC sedans & SUVs. Same co-riders daily, zero crowding.</div>
+        <div class="f-box"><strong>❄️ Fixed 4 & 7 Pods</strong>Dedicated AC sedans & SUVs. Choose your seat, same co-riders daily.</div>
         <div class="f-box"><strong>🎟️ 44-Token Pass</strong>Pause before 8 PM on sick or govt leaves—tokens stay safe.</div>
+        <div class="f-box"><strong>🌱 Cut CO₂ & Costs</strong>Save roughly 50–55% vs. solo cabs and shrink commute emissions.</div>
         <div class="f-box"><strong>👩 Women-Only Safety</strong>Verified female pools with live GPS & SOS alert button.</div>
-        <div class="f-box"><strong>💰 Zero Surge Fare</strong>Save up to ~55% vs. daily peak-hour solo cabs in Chennai.</div>
       </div>
       <div class="info-box" style="margin-bottom:0;">
         <strong>Active Pilot Corridors:</strong> OMR Siruseri ⇄ Taramani • Red Hills ⇄ Ambattur ⇄ Koyambedu ⇄ Taramani • GST Zoho ⇄ Tambaram ⇄ Guindy ⇄ Parrys • Porur DLF • ECR • Anna Nagar.
@@ -327,12 +414,20 @@
 
     <div class="home-footer">
       Bookings & Queries WhatsApp: <strong style="color:#34d399;">+91 78128 30820</strong><br/>
-      Smart Ride Chennai • AC Commuter Cab Pooling
+      Smart Ride Chennai • New Year 2027 Edition
     </div>
   </div>
 
   <!-- ==================== RIDER APP VIEW ==================== -->
   <div id="riderView" class="view">
+    <div class="ny-banner">
+      <div>
+        <strong>🎉 New Year 2027 Pod Enrollment</strong>
+        <small>Pick your seat & share with 1 colleague to fill your cab faster</small>
+      </div>
+      <span class="ny-badge">v6.0</span>
+    </div>
+
     <div class="profile-strip">
       <div>
         <strong id="dispRiderName" style="font-size:14px;display:block;">Commuter</strong>
@@ -386,6 +481,17 @@
         </button>
       </div>
 
+      <!-- INTERACTIVE CABIN SEAT MAP -->
+      <label>Tap Your Preferred Seat (<span id="selectedSeatLabel" style="color:var(--cyan-bright);">Rear Left Window</span>)</label>
+      <div class="cabin-wrap">
+        <div class="cabin-legend">
+          <span>🟦 Selected</span>
+          <span>⬜ Available</span>
+          <span>⬛ Taken</span>
+        </div>
+        <div class="cabin-grid" id="cabinSeatGrid"></div>
+      </div>
+
       <div class="price-box">
         <div class="price-main">
           <div>
@@ -398,7 +504,29 @@
           <div>5-Day Trial: <strong id="trialFare" style="color:var(--cyan-bright);">₹1,250</strong></div>
           <div>22-Day Pass: <strong id="monthFare" style="color:#34d399;">₹5,500</strong></div>
         </div>
-        <div class="savings-strip" id="olaSavingsText">💰 Save ~₹7,425/month vs. Ola/Uber solo cabs!</div>
+      </div>
+
+      <!-- CO2 & MONTHLY SAVINGS TRACKER -->
+      <div class="impact-card">
+        <div class="impact-grid">
+          <div class="impact-cell">
+            <strong id="savingsAmount">~₹7,425</strong>
+            <small>Est. monthly savings vs. solo cabs</small>
+          </div>
+          <div class="impact-cell">
+            <strong id="co2Amount">~118 kg</strong>
+            <small>Est. CO₂ saved per month</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- WHATSAPP REFERRAL BUTTON -->
+      <div class="ref-box">
+        <div>
+          <strong>Invite a Colleague • SR-CHENN27</strong>
+          <small>Fill your 4-seater pod faster on WhatsApp</small>
+        </div>
+        <button class="chip-btn" style="background:rgba(16,185,129,0.22);border-color:#10b981;color:#6ee7b7;" onclick="shareReferralWhatsApp()">📲 Share</button>
       </div>
 
       <button class="btn btn-primary" onclick="confirmRiderBooking()">✅ Lock Seat & Generate Boarding Pass</button>
@@ -415,7 +543,7 @@
         <div class="bp-cell"><small>COMMUTER</small><strong id="bpName">—</strong></div>
         <div class="bp-cell"><small>BOARDING PIN</small><strong style="color:#fbbf24;font-size:15px;">4829</strong></div>
         <div class="bp-cell"><small>SHIFT WINDOW</small><strong id="bpShift">—</strong></div>
-        <div class="bp-cell"><small>CAB PLATE</small><strong>TN 09 CD 4821</strong></div>
+        <div class="bp-cell"><small>SEAT SELECTED</small><strong id="bpSeat" style="color:var(--cyan-bright);">—</strong></div>
       </div>
     </div>
 
@@ -584,11 +712,11 @@
 <div class="modal-backdrop" id="profileModal" onclick="if(event.target.id==='profileModal') this.classList.remove('open')">
   <div class="modal-sheet" onclick="event.stopPropagation()">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <div><h3 style="font-size:17px;font-weight:900;">Profile & About Smart Ride</h3><span style="font-size:11px;color:var(--cyan-bright);">v5.0 • Supabase Cloud Ready</span></div>
+      <div><h3 style="font-size:17px;font-weight:900;">Profile & About Smart Ride</h3><span style="font-size:11px;color:var(--cyan-bright);">v6.0 • New Year 2027 Edition</span></div>
       <button class="chip-btn" onclick="document.getElementById('profileModal').classList.remove('open')">✕ Close</button>
     </div>
     <div class="profile-strip"><strong id="modalUserName">Guest</strong><span class="pill purple">7812830820</span></div>
-    <div class="info-box">Smart Ride pairs the same 4 verified office/college commuters in dedicated AC sedans or 7-seater SUVs on fixed Chennai corridors with zero surge pricing and 44-token sick/govt holiday flexibility.</div>
+    <div class="info-box">Smart Ride pairs verified office/college commuters in dedicated 4-seater AC sedans or 7-seater SUVs on fixed Chennai corridors with zero surge pricing, interactive seat selection, CO₂ savings tracking, and 44-token sick/govt holiday flexibility.</div>
     <div class="row-2">
       <button class="btn btn-green" style="margin:0;" onclick="window.open('https://api.whatsapp.com/send?phone=917812830820&text=Hi%20Smart%20Ride%20Support','_blank')">💬 WhatsApp</button>
       <button class="btn btn-primary" style="margin:0;" onclick="window.location.href='mailto:support@smartridechennai.in'">✉️ Email</button>
@@ -601,13 +729,13 @@
 <script>
   const OPS_WHATSAPP_NUMBER = "917812830820";
   const MERCHANT_UPI_ID = "7812830820@ybl";
+  const OPS_ADMIN_PIN = "9999";
 
-  // REPLACE THESE 2 LINES WITH YOUR REAL SUPABASE PROJECT URL & ANON PUBLIC KEY
-
+  // SUPABASE CLOUD CONFIG (Paste your real sb_publishable_... key below)
   const SUPABASE_URL = "https://xfqkwsztctpxiffosxs.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_z16eRMXLqIIwo-31nfw1iw_L01eVTFA";
 
-  const hasSupabaseConfig = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_PROJECT_ID") && window.supabase;
+  const hasSupabaseConfig = SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.includes("YOUR_EXACT_") && window.supabase;
   const sb = hasSupabaseConfig ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
   async function syncUserToCloud(userObj) {
@@ -666,7 +794,7 @@
         ? data.map(b => `
             <div style="border-bottom:1px solid #1e293b;padding:7px 0;">
               <strong>${b.rider_name}</strong> (${b.phone}) — <span style="color:#34d399;">${b.status}</span><br/>
-              <small>${b.corridor} • ${b.shift_window || ""} • ₹${b.amount_paid || 0}${b.utr_number ? " • UTR: " + b.utr_number : ""}</small>
+              <small>${b.corridor} • ${b.cab_type || ""} • ₹${b.amount_paid || 0}${b.utr_number ? " • UTR: " + b.utr_number : ""}</small>
             </div>
           `).join("")
         : "No bookings in cloud database yet.";
@@ -695,6 +823,7 @@
 
   let currentCity = "Chennai";
   let selectedSeats = 4;
+  let selectedSeatName = "Rear Left Window";
   let selectedPayPlanType = "trial";
   let currentPerRideFare = 125;
   let boardedCount = 0;
@@ -703,6 +832,56 @@
   let timerInterval = null;
   let currentUser = null;
   let isTamil = false;
+
+  function renderCabinSeatMap() {
+    const grid = document.getElementById("cabinSeatGrid");
+    if (!grid) return;
+
+    if (selectedSeats === 4) {
+      grid.innerHTML = `
+        <div class="cabin-row cols-2">
+          <button type="button" class="seat-btn driver-seat">Steering<br/>Driver</button>
+          <button type="button" class="seat-btn ${selectedSeatName === 'Front Passenger' ? 'selected' : ''}" onclick="pickSeat('Front Passenger')">Front Seat</button>
+        </div>
+        <div class="cabin-row cols-3">
+          <button type="button" class="seat-btn ${selectedSeatName === 'Rear Left Window' ? 'selected' : ''}" onclick="pickSeat('Rear Left Window')">Rear L</button>
+          <button type="button" class="seat-btn taken" disabled>Taken</button>
+          <button type="button" class="seat-btn ${selectedSeatName === 'Rear Right Window' ? 'selected' : ''}" onclick="pickSeat('Rear Right Window')">Rear R</button>
+        </div>
+      `;
+    } else {
+      grid.innerHTML = `
+        <div class="cabin-row cols-2">
+          <button type="button" class="seat-btn driver-seat">Steering<br/>Driver</button>
+          <button type="button" class="seat-btn ${selectedSeatName === 'Front Passenger' ? 'selected' : ''}" onclick="pickSeat('Front Passenger')">Front Seat</button>
+        </div>
+        <div class="cabin-row cols-3">
+          <button type="button" class="seat-btn ${selectedSeatName === 'Mid Left Window' ? 'selected' : ''}" onclick="pickSeat('Mid Left Window')">Mid L</button>
+          <button type="button" class="seat-btn taken" disabled>Taken</button>
+          <button type="button" class="seat-btn ${selectedSeatName === 'Mid Right Window' ? 'selected' : ''}" onclick="pickSeat('Mid Right Window')">Mid R</button>
+        </div>
+        <div class="cabin-row cols-3">
+          <button type="button" class="seat-btn ${selectedSeatName === 'Back Left' ? 'selected' : ''}" onclick="pickSeat('Back Left')">Back L</button>
+          <button type="button" class="seat-btn ${selectedSeatName === 'Back Middle' ? 'selected' : ''}" onclick="pickSeat('Back Middle')">Back M</button>
+          <button type="button" class="seat-btn ${selectedSeatName === 'Back Right' ? 'selected' : ''}" onclick="pickSeat('Back Right')">Back R</button>
+        </div>
+      `;
+    }
+    document.getElementById("selectedSeatLabel").textContent = selectedSeatName;
+  }
+
+  function pickSeat(seatLabel) {
+    selectedSeatName = seatLabel;
+    renderCabinSeatMap();
+    showToast(`Seat selected: ${seatLabel}`);
+  }
+
+  function shareReferralWhatsApp() {
+    const idx = parseInt(document.getElementById('corridorSelect').value || 0, 10);
+    const r = cityCorridors[currentCity][idx];
+    const msg = `Hi! I'm locking a zero-surge AC cab seat on *Smart Ride Chennai* for *${r.stops[0]} → ${r.stops[4]}* (${document.getElementById('shiftSelect').value}).%0A%0AJoin my 4-seater pod using code *SR-CHENN27*:%0Ahttps://smart-ride-brown.vercel.app`;
+    window.open(`https://api.whatsapp.com/send?text=${msg}`, '_blank');
+  }
 
   function showToast(msg) {
     const t = document.getElementById('toast');
@@ -736,6 +915,7 @@
 
   window.addEventListener('load', () => {
     restoreSession();
+    renderCabinSeatMap();
     setTimeout(() => document.getElementById('splashScreen')?.classList.add('hide'), 1350);
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
   });
@@ -759,6 +939,7 @@
     document.getElementById('dispWomenBadge').textContent = u.women ? '👩 Women Only' : '✓ Active';
     document.getElementById('subtitle').textContent = 'Commuter App';
     populateRoutes();
+    renderCabinSeatMap();
   }
 
   function loginRider() {
@@ -816,7 +997,7 @@
   }
 
   function loginOps() {
-    if (document.getElementById('inOpsPin').value.trim() !== '9999') { showToast('❌ Invalid PIN (use 9999).'); return; }
+    if (document.getElementById('inOpsPin').value.trim() !== OPS_ADMIN_PIN) { showToast('❌ Invalid Owner PIN.'); return; }
     saveSession({ role: 'ops', name: 'Owner Control Tower', phone: '7812830820' });
     populateOpsRoutes();
     loadCloudLeadsForOps();
@@ -844,8 +1025,10 @@
 
   function selectCab(seats) {
     selectedSeats = seats;
+    selectedSeatName = seats === 4 ? "Rear Left Window" : "Mid Left Window";
     document.getElementById('opt4').classList.toggle('selected', seats === 4);
     document.getElementById('opt7').classList.toggle('selected', seats === 7);
+    renderCabinSeatMap();
     updateFare();
   }
 
@@ -857,14 +1040,20 @@
     currentPerRideFare = selectedSeats === 4 ? fare4 : Math.round(fare4 * 0.89);
     const trialTotal = Math.round(currentPerRideFare * 10 * tripMult);
     const monthTotal = Math.round(currentPerRideFare * 44 * tripMult);
+
     document.getElementById('distBadge').textContent = `${r.km} km • ${r.mins}m`;
     document.getElementById('perRideFare').innerHTML = `₹${currentPerRideFare} <span style="font-size:12px;color:#fff;">/ ride</span>`;
     document.getElementById('trialFare').textContent = `₹${trialTotal.toLocaleString('en-IN')}`;
     document.getElementById('monthFare').textContent = `₹${monthTotal.toLocaleString('en-IN')}`;
     document.getElementById('upiTrialAmt').textContent = `₹${trialTotal.toLocaleString('en-IN')}`;
     document.getElementById('upiMonthAmt').textContent = `₹${monthTotal.toLocaleString('en-IN')}`;
+
     const saved = Math.max(2000, Math.round(monthTotal * 1.35));
-    document.getElementById('olaSavingsText').textContent = `💰 Save ~₹${saved.toLocaleString('en-IN')}/month vs. Ola/Uber solo cabs!`;
+    const totalKmMonth = Math.round(r.km * 44 * tripMult);
+    const co2SavedKg = Math.round(totalKmMonth * 0.12);
+    document.getElementById('savingsAmount').textContent = `~₹${saved.toLocaleString('en-IN')}`;
+    document.getElementById('co2Amount').textContent = `~${co2SavedKg} kg`;
+
     refreshUpiQr();
   }
 
@@ -874,10 +1063,11 @@
     const shift = document.getElementById('shiftSelect').value;
     document.getElementById('bpName').textContent = currentUser?.name || 'Commuter';
     document.getElementById('bpShift').textContent = shift;
+    document.getElementById('bpSeat').textContent = selectedSeatName;
     document.getElementById('digitalBoardingPass').style.display = 'block';
     document.getElementById('riderGpsCard').style.display = 'block';
     renderGpsTracker('r', r, 1);
-    saveLeadLocally({ type: "Rider Booking", name: currentUser?.name, phone: currentUser?.phone, details: `${r.stops[0]}→${r.stops[4]} | ${shift}` });
+    saveLeadLocally({ type: "Rider Booking", name: currentUser?.name, phone: currentUser?.phone, details: `${r.stops[0]}→${r.stops[4]} | ${shift} | ${selectedSeatName}` });
     syncBookingToCloud({
       rider_name: currentUser?.name || "Commuter",
       phone: currentUser?.phone || "",
@@ -885,11 +1075,11 @@
       corridor: r.name,
       shift_window: shift,
       trip_type: document.getElementById("tripTypeSelect").value,
-      cab_type: `${selectedSeats}-Seater AC`,
+      cab_type: `${selectedSeats}-Seater AC (${selectedSeatName})`,
       amount_paid: getPayAmt(),
       status: "SEAT_LOCKED"
     });
-    showToast('✅ Seat Locked & Boarding Pass Ready!');
+    showToast(`✅ Seat (${selectedSeatName}) Locked!`);
   }
 
   function openUpiPaymentSection() { document.getElementById('upiPaymentCard').style.display = 'block'; refreshUpiQr(); }
@@ -911,7 +1101,7 @@
     const utr = document.getElementById('upiUtrInput').value.trim();
     if (utr.length < 8) { showToast('⚠️ Enter valid 12-digit UPI UTR.'); return; }
     const r = cityCorridors[currentCity][parseInt(document.getElementById("corridorSelect").value || 0, 10)];
-    saveLeadLocally({ type: "UPI Paid", name: currentUser?.name, phone: currentUser?.phone, details: `₹${getPayAmt()} UTR: ${utr}` });
+    saveLeadLocally({ type: "UPI Paid", name: currentUser?.name, phone: currentUser?.phone, details: `₹${getPayAmt()} UTR: ${utr} | ${selectedSeatName}` });
     syncBookingToCloud({
       rider_name: currentUser?.name || "Commuter",
       phone: currentUser?.phone || "",
@@ -919,7 +1109,7 @@
       corridor: r.name,
       shift_window: document.getElementById("shiftSelect").value,
       trip_type: document.getElementById("tripTypeSelect").value,
-      cab_type: `${selectedSeats}-Seater AC`,
+      cab_type: `${selectedSeats}-Seater AC (${selectedSeatName})`,
       amount_paid: getPayAmt(),
       utr_number: utr,
       status: "UPI_PAID"
@@ -932,7 +1122,7 @@
   function sendWhatsAppBooking() {
     const idx = parseInt(document.getElementById('corridorSelect').value || 0, 10);
     const r = cityCorridors[currentCity][idx];
-    const msg = `Hi Smart Ride,%0A*Booking Request*%0A• Name: ${currentUser?.name || ''}%0A• Mobile: ${currentUser?.phone || ''}%0A• Route: ${r.name}%0A• Shift: ${document.getElementById('shiftSelect').value}%0A• Fare: ₹${currentPerRideFare}/ride`;
+    const msg = `Hi Smart Ride,%0A*New Year 2027 Seat Request*%0A• Name: ${currentUser?.name || ''}%0A• Mobile: ${currentUser?.phone || ''}%0A• Route: ${r.name}%0A• Shift: ${document.getElementById('shiftSelect').value}%0A• Seat: ${selectedSeats}-Seater (${selectedSeatName})%0A• Fare: ₹${currentPerRideFare}/ride`;
     window.open(`https://api.whatsapp.com/send?phone=${OPS_WHATSAPP_NUMBER}&text=${msg}`, '_blank');
   }
 
@@ -1020,7 +1210,6 @@
     if (ch) ch.textContent = isTamil ? '1. வழித்தடம் & நேரத்தைத் தேர்ந்தெடுக்கவும்' : '1. Select Corridor & Shift';
     showToast(isTamil ? 'தமிழ் மொழி மாற்றப்பட்டது' : 'Switched to English');
   }
-
 </script>
 </body>
 </html>
