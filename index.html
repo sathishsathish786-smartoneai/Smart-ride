@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Smart Ride v6.0 — New Year 2027 Chennai AC Cab Pool</title>
+  <title>Smart Ride v6.1 — New Year 2027 Chennai AC Cab Pool</title>
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#06b6d4">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,7 +12,8 @@
   <style>
     :root {
       --bg: #03060f;
-      --card: rgba(13, 21, 39, 0.82);
+      --card: rgba(13, 21, 39, 0.84);
+      --input-bg: rgba(3, 6, 15, 0.86);
       --border: rgba(56, 189, 248, 0.25);
       --cyan: #06b6d4;
       --cyan-bright: #38bdf8;
@@ -23,12 +24,24 @@
       --pink: #ec4899;
       --text: #f8fafc;
       --muted: #94a3b8;
+      --subtle-bg: rgba(3, 6, 15, 0.72);
     }
+
+    body.light-mode {
+      --bg: #f1f5f9;
+      --card: rgba(255, 255, 255, 0.94);
+      --input-bg: #f8fafc;
+      --border: rgba(14, 165, 233, 0.3);
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle-bg: #e2e8f0;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     body {
       background: var(--bg);
       color: var(--text); max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 52px; overflow-x: hidden;
-      position: relative;
+      position: relative; transition: background 0.25s ease, color 0.25s ease;
     }
 
     /* GLOWING AURORA BACKGROUND */
@@ -40,6 +53,7 @@
         radial-gradient(circle at 50% 88%, rgba(245, 158, 11, 0.16) 0%, transparent 46%);
       animation: auroraFloat 10s ease-in-out infinite alternate;
     }
+    body.light-mode .aurora-bg { opacity: 0.35; }
     @keyframes auroraFloat {
       0% { filter: hue-rotate(0deg) brightness(1); transform: scale(1); }
       100% { filter: hue-rotate(14deg) brightness(1.08); transform: scale(1.04); }
@@ -72,10 +86,11 @@
     /* HEADER */
     header {
       position: sticky; top: 0; z-index: 60;
-      background: rgba(3, 6, 15, 0.86); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      background: rgba(3, 6, 15, 0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid rgba(56, 189, 248, 0.25); padding: 10px 12px;
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
+    body.light-mode header { background: rgba(255, 255, 255, 0.92); }
     .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .logo-badge {
       width: 34px; height: 34px; border-radius: 10px;
@@ -85,31 +100,33 @@
     }
     .brand h1 {
       font-size: 15px; font-weight: 900; white-space: nowrap;
-      background: linear-gradient(90deg, #fff, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background: linear-gradient(90deg, #0284c7, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .brand span { font-size: 9.5px; color: var(--cyan-bright); display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+    .brand span { font-size: 9.5px; color: var(--cyan); display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 132px; }
     .header-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .chip-btn {
-      background: rgba(30, 41, 59, 0.78); border: 1px solid rgba(56, 189, 248, 0.4); color: var(--cyan-bright);
-      padding: 6px 9px; border-radius: 18px; font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(56, 189, 248, 0.4); color: var(--cyan-bright);
+      padding: 6px 8px; border-radius: 18px; font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
-    .chip-btn.profile-trigger { border-color: rgba(139, 92, 246, 0.65); color: #ddd6fe; background: rgba(139, 92, 246, 0.2); }
+    body.light-mode .chip-btn { background: #e2e8f0; color: #0369a1; }
+    .chip-btn.profile-trigger { border-color: rgba(139, 92, 246, 0.65); color: #ddd6fe; background: rgba(139, 92, 246, 0.22); }
+    body.light-mode .chip-btn.profile-trigger { color: #5b21b6; background: #ede9fe; }
     .chip-btn.logout-btn { border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; background: rgba(239, 68, 68, 0.16); display: none; }
+    body.light-mode .chip-btn.logout-btn { color: #b91c1c; background: #fee2e2; }
 
     .container { padding: 14px; }
     .view { display: none; animation: fadeIn 0.25s ease; }
     .view.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* NEW YEAR 2027 LAUNCH BANNER */
     .ny-banner {
       background: linear-gradient(120deg, rgba(245, 158, 11, 0.24), rgba(139, 92, 246, 0.26), rgba(6, 182, 212, 0.24));
       border: 1px solid rgba(251, 191, 36, 0.55); border-radius: 16px; padding: 11px 13px; margin-bottom: 12px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      box-shadow: 0 0 22px rgba(245, 158, 11, 0.18);
     }
-    .ny-banner strong { font-size: 12.5px; color: #fde68a; display: block; }
-    .ny-banner small { font-size: 10.5px; color: #e2e8f0; display: block; }
+    .ny-banner strong { font-size: 12.5px; color: #fbbf24; display: block; }
+    body.light-mode .ny-banner strong { color: #b45309; }
+    .ny-banner small { font-size: 10.5px; color: var(--text); display: block; }
     .ny-badge {
       background: linear-gradient(135deg, #f59e0b, #ec4899); color: #fff; font-size: 9.5px; font-weight: 900;
       padding: 4px 8px; border-radius: 14px; white-space: nowrap; flex-shrink: 0;
@@ -118,37 +135,37 @@
     .card {
       background: var(--card); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 14px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
     }
     .card-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .pill { font-size: 10px; padding: 3px 9px; border-radius: 20px; font-weight: 700; white-space: nowrap; background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
-    .pill.gold { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border-color: rgba(245, 158, 11, 0.45); }
-    .pill.purple { background: rgba(139, 92, 246, 0.22); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.48); }
-    .pill.cyan { background: rgba(6, 182, 212, 0.18); color: #38bdf8; border-color: rgba(6, 182, 212, 0.48); }
+    .pill { font-size: 10px; padding: 3px 9px; border-radius: 20px; font-weight: 700; white-space: nowrap; background: rgba(16, 185, 129, 0.18); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .pill.gold { background: rgba(245, 158, 11, 0.18); color: #f59e0b; border-color: rgba(245, 158, 11, 0.45); }
+    .pill.purple { background: rgba(139, 92, 246, 0.22); color: #a78bfa; border-color: rgba(139, 92, 246, 0.48); }
+    .pill.cyan { background: rgba(6, 182, 212, 0.18); color: var(--cyan); border-color: rgba(6, 182, 212, 0.48); }
 
     label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
     select, input[type="text"], input[type="tel"], input[type="number"], input[type="password"] {
-      width: 100%; background: rgba(3, 6, 15, 0.85); border: 1px solid rgba(148, 163, 184, 0.26);
+      width: 100%; background: var(--input-bg); border: 1px solid rgba(148, 163, 184, 0.3);
       color: var(--text); padding: 10px; border-radius: 12px; font-size: 12.5px; margin-bottom: 10px; outline: none;
     }
     select:focus, input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.16); }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 
     .hero-banner {
-      background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(139, 92, 246, 0.24), rgba(245, 158, 11, 0.14));
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(139, 92, 246, 0.22), rgba(245, 158, 11, 0.14));
       border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 18px; padding: 14px; margin-bottom: 12px;
     }
-    .hero-banner h2 { font-size: 15px; font-weight: 900; margin-bottom: 4px; color: #fff; }
-    .hero-banner p { font-size: 11.5px; color: #cbd5e1; line-height: 1.45; }
+    .hero-banner h2 { font-size: 15px; font-weight: 900; margin-bottom: 4px; color: var(--text); }
+    .hero-banner p { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
 
     .role-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 14px; }
     .role-tab {
-      background: rgba(3, 6, 15, 0.72); border: 1.5px solid rgba(148, 163, 184, 0.2); color: var(--muted);
+      background: var(--subtle-bg); border: 1.5px solid rgba(148, 163, 184, 0.25); color: var(--muted);
       padding: 10px 6px; border-radius: 13px; font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: center;
     }
     .role-tab.active {
       border-color: var(--cyan); background: linear-gradient(135deg, rgba(6, 182, 212, 0.28), rgba(139, 92, 246, 0.22));
-      color: #fff; box-shadow: 0 4px 16px rgba(6, 182, 212, 0.22);
+      color: var(--text); box-shadow: 0 4px 16px rgba(6, 182, 212, 0.22);
     }
     .login-form { display: none; }
     .login-form.active { display: block; }
@@ -158,90 +175,99 @@
       background: linear-gradient(90deg, rgba(236, 72, 153, 0.16), rgba(139, 92, 246, 0.12));
       border: 1px solid rgba(236, 72, 153, 0.4); padding: 10px 12px; border-radius: 13px; margin-bottom: 12px;
     }
-    .toggle-row span { font-size: 12px; font-weight: 700; color: #f9a8d4; }
+    .toggle-row span { font-size: 12px; font-weight: 700; color: #ec4899; }
     .toggle-row small { display: block; font-size: 10px; color: var(--muted); font-weight: 400; }
 
     .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
     .f-box {
-      background: rgba(3, 6, 15, 0.72); border: 1px solid rgba(56, 189, 248, 0.24);
-      border-radius: 13px; padding: 11px; font-size: 11px; line-height: 1.4; color: #cbd5e1;
+      background: var(--subtle-bg); border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 13px; padding: 11px; font-size: 11px; line-height: 1.4; color: var(--muted);
     }
-    .f-box strong { display: block; color: var(--cyan-bright); font-size: 12px; margin-bottom: 3px; }
+    .f-box strong { display: block; color: var(--cyan); font-size: 12px; margin-bottom: 3px; }
     .home-footer { text-align: center; font-size: 11px; color: var(--muted); padding: 6px 4px 10px; line-height: 1.6; }
+
+    /* TIER SELECTOR */
+    .tier-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .tier-pill {
+      background: var(--subtle-bg); border: 1.5px solid rgba(148, 163, 184, 0.25); color: var(--muted);
+      padding: 8px 4px; border-radius: 11px; font-size: 10.5px; font-weight: 800; cursor: pointer; text-align: center;
+    }
+    .tier-pill.active {
+      border-color: var(--gold); background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(139, 92, 246, 0.18));
+      color: var(--text);
+    }
 
     .cab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     .cab-option {
-      background: rgba(3, 6, 15, 0.75); border: 1.5px solid rgba(148, 163, 184, 0.22); border-radius: 14px;
+      background: var(--subtle-bg); border: 1.5px solid rgba(148, 163, 184, 0.22); border-radius: 14px;
       padding: 10px; cursor: pointer; text-align: left; color: var(--text);
     }
     .cab-option.selected { border-color: var(--cyan); background: linear-gradient(135deg, rgba(6, 182, 212, 0.24), rgba(139, 92, 246, 0.16)); }
     .cab-option strong { display: block; font-size: 13px; margin-bottom: 2px; }
-    .cab-option small { color: var(--muted); font-size: 11px; display: block; }
+    .cab-option small { color: var(--muted); font-size: 10.5px; display: block; }
 
     /* INTERACTIVE CABIN SEAT MAP */
     .cabin-wrap {
-      background: rgba(3, 6, 15, 0.85); border: 1px solid rgba(56, 189, 248, 0.32);
+      background: var(--subtle-bg); border: 1px solid rgba(56, 189, 248, 0.32);
       border-radius: 15px; padding: 12px; margin-bottom: 12px;
     }
     .cabin-legend { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-bottom: 9px; }
-    .cabin-grid { display: grid; gap: 8px; max-width: 260px; margin: 0 auto; }
+    .cabin-grid { display: grid; gap: 8px; max-width: 268px; margin: 0 auto; }
     .cabin-row { display: grid; gap: 8px; }
     .cabin-row.cols-2 { grid-template-columns: 1fr 1fr; }
     .cabin-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
     .seat-btn {
-      background: rgba(15, 23, 42, 0.9); border: 1.5px solid rgba(56, 189, 248, 0.35);
-      color: var(--text); padding: 9px 6px; border-radius: 11px; font-size: 10.5px; font-weight: 700;
+      background: var(--card); border: 1.5px solid rgba(56, 189, 248, 0.38);
+      color: var(--text); padding: 9px 4px; border-radius: 11px; font-size: 10px; font-weight: 700;
       cursor: pointer; text-align: center; transition: all 0.18s ease;
     }
     .seat-btn.driver-seat {
-      background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #fbbf24; cursor: default;
+      background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.45); color: #f59e0b; cursor: default;
     }
     .seat-btn.taken {
-      background: rgba(71, 85, 105, 0.35); border-color: rgba(148, 163, 184, 0.2); color: #64748b; cursor: not-allowed;
+      background: rgba(71, 85, 105, 0.28); border-color: rgba(148, 163, 184, 0.25); color: var(--muted); cursor: not-allowed;
     }
     .seat-btn.selected {
       background: linear-gradient(135deg, #06b6d4, #8b5cf6); border-color: #fff; color: #fff;
       box-shadow: 0 0 14px rgba(6, 182, 212, 0.5);
     }
 
-    /* CO2 & SAVINGS IMPACT CARD */
     .impact-card {
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(6, 182, 212, 0.14));
       border: 1px solid rgba(16, 185, 129, 0.42); border-radius: 16px; padding: 12px; margin-bottom: 12px;
     }
     .impact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; }
-    .impact-cell { background: rgba(3, 6, 15, 0.65); padding: 9px; border-radius: 12px; }
-    .impact-cell strong { display: block; font-size: 16px; color: #34d399; }
-    .impact-cell small { font-size: 10px; color: #cbd5e1; }
+    .impact-cell { background: var(--subtle-bg); padding: 9px; border-radius: 12px; }
+    .impact-cell strong { display: block; font-size: 16px; color: #10b981; }
+    .impact-cell small { font-size: 10px; color: var(--muted); }
 
-    /* REFERRAL STRIP */
     .ref-box {
       background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(236, 72, 153, 0.16));
-      border: 1px dashed rgba(196, 181, 253, 0.55); border-radius: 14px; padding: 11px; margin-bottom: 12px;
+      border: 1px dashed rgba(139, 92, 246, 0.55); border-radius: 14px; padding: 11px; margin-bottom: 12px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .ref-box strong { font-size: 12px; color: #fff; display: block; }
-    .ref-box small { font-size: 10px; color: #ddd6fe; }
+    .ref-box strong { font-size: 12px; color: var(--text); display: block; }
+    .ref-box small { font-size: 10px; color: var(--muted); }
 
     .price-box {
       background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(139, 92, 246, 0.16), rgba(245, 158, 11, 0.15));
       border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 15px; padding: 13px; margin-bottom: 12px;
     }
     .price-main { display: flex; justify-content: space-between; align-items: baseline; }
-    .price-main h2 { font-size: 27px; color: #fbbf24; font-weight: 900; }
-    .price-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; padding-top: 9px; border-top: 1px dashed rgba(148, 163, 184, 0.25); font-size: 11px; }
+    .price-main h2 { font-size: 27px; color: #f59e0b; font-weight: 900; }
+    .price-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; padding-top: 9px; border-top: 1px dashed rgba(148, 163, 184, 0.3); font-size: 11px; }
 
     .btn { width: 100%; padding: 11.5px; border-radius: 13px; border: none; font-weight: 800; font-size: 13px; cursor: pointer; margin-bottom: 8px; }
     .btn-primary { background: linear-gradient(135deg, #06b6d4, #3b82f6); color: #fff; }
     .btn-green { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
     .btn-gold { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
     .btn-purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; }
-    .btn-outline { background: rgba(30, 41, 59, 0.55); border: 1px solid rgba(148, 163, 184, 0.3); color: var(--text); }
-    .btn-danger { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; }
+    .btn-outline { background: var(--subtle-bg); border: 1px solid rgba(148, 163, 184, 0.35); color: var(--text); }
+    .btn-danger { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.55); color: #ef4444; }
 
     .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    .stat { background: rgba(3, 6, 15, 0.75); padding: 10px 6px; border-radius: 12px; text-align: center; border: 1px solid rgba(56, 189, 248, 0.18); }
-    .stat strong { display: block; font-size: 13.5px; color: var(--cyan-bright); }
+    .stat { background: var(--subtle-bg); padding: 10px 6px; border-radius: 12px; text-align: center; border: 1px solid rgba(56, 189, 248, 0.2); }
+    .stat strong { display: block; font-size: 13.5px; color: var(--cyan); }
     .stat span { font-size: 10px; color: var(--muted); }
 
     .profile-strip {
@@ -252,11 +278,11 @@
 
     .boarding-pass {
       background: linear-gradient(135deg, #0b1930, #161436); border: 1.5px solid #38bdf8;
-      border-radius: 16px; padding: 14px; margin-bottom: 14px; display: none;
+      border-radius: 16px; padding: 14px; margin-bottom: 14px; display: none; color: #f8fafc;
     }
     .bp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11.5px; margin-top: 8px; }
     .bp-cell { background: rgba(3, 6, 15, 0.65); padding: 8px; border-radius: 9px; }
-    .bp-cell small { display: block; font-size: 9.5px; color: var(--muted); }
+    .bp-cell small { display: block; font-size: 9.5px; color: #94a3b8; }
 
     .upi-box {
       background: linear-gradient(135deg, rgba(139, 92, 246, 0.16), rgba(16, 185, 129, 0.14));
@@ -265,33 +291,40 @@
     .qr-frame { background: #fff; padding: 8px; border-radius: 14px; display: inline-block; margin: 8px 0; }
     .qr-frame img { width: 150px; height: 150px; display: block; }
     .plan-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .plan-pill { background: rgba(3, 6, 15, 0.8); border: 1.5px solid rgba(148, 163, 184, 0.25); border-radius: 11px; padding: 8px; cursor: pointer; color: #fff; font-size: 11.5px; font-weight: 700; }
+    .plan-pill { background: var(--subtle-bg); border: 1.5px solid rgba(148, 163, 184, 0.25); border-radius: 11px; padding: 8px; cursor: pointer; color: var(--text); font-size: 11.5px; font-weight: 700; }
     .plan-pill.active { border-color: #a78bfa; background: rgba(139, 92, 246, 0.25); }
 
-    .gps-box { background: radial-gradient(circle at top right, rgba(6, 182, 212, 0.2), rgba(3, 6, 15, 0.92) 75%); border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 15px; padding: 12px; margin-bottom: 12px; }
+    .gps-box { background: var(--subtle-bg); border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 15px; padding: 12px; margin-bottom: 12px; }
     .gps-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); margin-right: 5px; animation: pulse 1.6s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
     .gps-track-wrap { position: relative; padding: 18px 6px 10px; margin: 6px 0; }
-    .gps-rail { height: 6px; background: #1e293b; border-radius: 4px; position: relative; }
+    .gps-rail { height: 6px; background: #334155; border-radius: 4px; position: relative; }
     .gps-fill { height: 100%; width: 25%; background: linear-gradient(90deg, #06b6d4, #8b5cf6, #10b981); border-radius: 4px; transition: width 0.8s ease; }
     .gps-cab-marker { position: absolute; top: -16px; left: 25%; transform: translateX(-50%); background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #040711; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 10px; transition: left 0.8s ease; white-space: nowrap; }
     .gps-stops-list { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 8px; gap: 4px; }
-    .gps-stops-list span.passed { color: var(--cyan-bright); font-weight: 700; }
-    .gps-telemetry { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; background: rgba(15, 23, 42, 0.8); padding: 8px; border-radius: 10px; font-size: 11px; text-align: center; }
+    .gps-stops-list span.passed { color: var(--cyan); font-weight: 700; }
+    .gps-telemetry { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; background: var(--card); padding: 8px; border-radius: 10px; font-size: 11px; text-align: center; }
     .gps-telemetry strong { display: block; color: var(--text); font-size: 12px; }
 
-    .info-box { font-size: 11.5px; color: #cbd5e1; line-height: 1.55; background: rgba(3, 6, 15, 0.72); padding: 11px; border-radius: 12px; margin-bottom: 10px; border: 1px solid rgba(148, 163, 184, 0.18); }
+    .info-box { font-size: 11.5px; color: var(--muted); line-height: 1.55; background: var(--subtle-bg); padding: 11px; border-radius: 12px; margin-bottom: 10px; border: 1px solid rgba(148, 163, 184, 0.22); }
     .timer-box { background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(234, 88, 12, 0.12)); border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 13px; padding: 10px; text-align: center; margin-bottom: 10px; }
-    .timer-box strong { font-size: 22px; color: #fbbf24; display: block; }
+    .timer-box strong { font-size: 22px; color: #f59e0b; display: block; }
 
+    /* SETTINGS MODAL */
     .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 4, 10, 0.84); backdrop-filter: blur(8px); z-index: 90; align-items: flex-end; justify-content: center; }
     .modal-backdrop.open { display: flex; }
-    .modal-sheet { background: #0b1120; border-top: 1px solid rgba(56, 189, 248, 0.45); border-radius: 24px 24px 0 0; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; padding: 18px 16px 28px; }
+    .modal-sheet { background: var(--card); border-top: 1px solid rgba(56, 189, 248, 0.45); border-radius: 24px 24px 0 0; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; padding: 18px 16px 28px; color: var(--text); }
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between; padding: 11px 12px;
+      background: var(--subtle-bg); border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 12px; margin-bottom: 9px;
+    }
+    .setting-row strong { font-size: 12.5px; display: block; }
+    .setting-row small { font-size: 10.5px; color: var(--muted); }
 
     .toast {
       position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
-      background: #0f172a; border: 1px solid var(--cyan); color: var(--text);
+      background: #0f172a; border: 1px solid var(--cyan); color: #f8fafc;
       padding: 9px 14px; border-radius: 20px; font-size: 11.5px; font-weight: 700;
       box-shadow: 0 8px 24px rgba(0,0,0,0.75); display: none; z-index: 120;
       max-width: 90%; text-align: center; pointer-events: none;
@@ -330,7 +363,7 @@
     </div>
   </div>
   <div class="header-actions">
-    <button class="chip-btn profile-trigger" onclick="openProfileModal()">👤 Info</button>
+    <button class="chip-btn profile-trigger" onclick="openSettingsModal()">⚙️ Settings</button>
     <button class="chip-btn" onclick="toggleLang()" id="langBtn">தமிழ்</button>
     <button class="chip-btn logout-btn" onclick="logoutUser()" id="logoutBtn">Logout</button>
   </div>
@@ -346,11 +379,6 @@
         <small>Lock your fixed zero-surge AC cab seat for January 2027</small>
       </div>
       <span class="ny-badge">BATCH 1 OPEN</span>
-    </div>
-
-    <div class="hero-banner">
-      <h2 id="heroHeading">Zero Surge. Same Co-Riders. Daily AC 🚘✨</h2>
-      <p id="heroSub">Sign in once—your session stays active automatically until you tap Logout.</p>
     </div>
 
     <div class="card">
@@ -372,7 +400,7 @@
         </div>
         <div class="row-2">
           <div><label>Office / College *</label><input type="text" id="inRiderOrg" placeholder="e.g. Zoho / Anna Univ" /></div>
-          <div><label>Emergency SOS *</label><input type="tel" id="inRiderSos" maxlength="10" placeholder="Family Mobile" /></div>
+          <div><label>Emergency SOS (10-digit) *</label><input type="tel" id="inRiderSos" maxlength="10" placeholder="Family Mobile" /></div>
         </div>
         <div class="toggle-row">
           <div><span>👩 All-Women Verified Cab Only</span><small>Match strictly with verified female commuters</small></div>
@@ -390,48 +418,36 @@
       </div>
 
       <div id="form-ops" class="login-form">
-        <label>Owner / Ops Control Tower PIN (Default: 9999)</label>
+        <label>Owner / Ops Control Tower PIN</label>
         <input type="password" id="inOpsPin" placeholder="Enter 4-digit Owner PIN" />
         <button class="btn btn-green" onclick="loginOps()">Unlock Owner Control Tower →</button>
       </div>
     </div>
 
+    <!-- DYNAMIC ROLE-SPECIFIC 4-BOX CARD -->
     <div class="card">
       <div class="card-title">
-        <span>Why Smart Ride Chennai?</span>
-        <span class="pill gold">v6.0 Live</span>
+        <span id="roleInfoTitle">Why Smart Ride Chennai?</span>
+        <span class="pill gold" id="roleInfoBadge">v6.1 Live</span>
       </div>
-      <div class="feature-grid">
-        <div class="f-box"><strong>❄️ Fixed 4 & 7 Pods</strong>Dedicated AC sedans & SUVs. Choose your seat, same co-riders daily.</div>
-        <div class="f-box"><strong>🎟️ 44-Token Pass</strong>Pause before 8 PM on sick or govt leaves—tokens stay safe.</div>
-        <div class="f-box"><strong>🌱 Cut CO₂ & Costs</strong>Save roughly 50–55% vs. solo cabs and shrink commute emissions.</div>
-        <div class="f-box"><strong>👩 Women-Only Safety</strong>Verified female pools with live GPS & SOS alert button.</div>
-      </div>
-      <div class="info-box" style="margin-bottom:0;">
+      <div class="feature-grid" id="roleInfoGrid"></div>
+      <div class="info-box" style="margin-bottom:0;" id="roleInfoFooter">
         <strong>Active Pilot Corridors:</strong> OMR Siruseri ⇄ Taramani • Red Hills ⇄ Ambattur ⇄ Koyambedu ⇄ Taramani • GST Zoho ⇄ Tambaram ⇄ Guindy ⇄ Parrys • Porur DLF • ECR • Anna Nagar.
       </div>
     </div>
 
     <div class="home-footer">
-      Bookings & Queries WhatsApp: <strong style="color:#34d399;">+91 78128 30820</strong><br/>
+      Bookings & Queries WhatsApp: <strong style="color:#10b981;">+91 78128 30820</strong><br/>
       Smart Ride Chennai • New Year 2027 Edition
     </div>
   </div>
 
   <!-- ==================== RIDER APP VIEW ==================== -->
   <div id="riderView" class="view">
-    <div class="ny-banner">
-      <div>
-        <strong>🎉 New Year 2027 Pod Enrollment</strong>
-        <small>Pick your seat & share with 1 colleague to fill your cab faster</small>
-      </div>
-      <span class="ny-badge">v6.0</span>
-    </div>
-
     <div class="profile-strip">
       <div>
         <strong id="dispRiderName" style="font-size:14px;display:block;">Commuter</strong>
-        <small id="dispRiderMeta" style="color:#cbd5e1;font-size:11px;">Verified Office ID</small>
+        <small id="dispRiderMeta" style="color:var(--muted);font-size:11px;">Verified Office ID</small>
       </div>
       <span class="pill" id="dispWomenBadge">Active</span>
     </div>
@@ -469,25 +485,33 @@
         </div>
       </div>
 
+      <!-- MEMBERSHIP TIER -->
+      <label>Select Ride Tier (Comfort Cap)</label>
+      <div class="tier-pills">
+        <button type="button" class="tier-pill" id="tierStandard" onclick="selectTier('standard')">Standard<br/><small>Base</small></button>
+        <button type="button" class="tier-pill active" id="tierPrime" onclick="selectTier('prime')">Prime<br/><small>3-of-4 Cap</small></button>
+        <button type="button" class="tier-pill" id="tierUltra" onclick="selectTier('ultra')">Ultra Prime<br/><small>Priority +₹20</small></button>
+      </div>
+
       <label>Choose Dedicated AC Cab Pod</label>
       <div class="cab-grid">
         <button class="cab-option selected" id="opt4" onclick="selectCab(4)">
           <strong>4-Seater AC Sedan</strong>
-          <small>Dzire / Etios • Max 4</small>
+          <small>Max 3 Bookable (Comfort)</small>
         </button>
         <button class="cab-option" id="opt7" onclick="selectCab(7)">
           <strong>7-Seater AC SUV</strong>
-          <small>Ertiga / Innova • ~11% Off</small>
+          <small>Max 5 Bookable (Comfort)</small>
         </button>
       </div>
 
       <!-- INTERACTIVE CABIN SEAT MAP -->
-      <label>Tap Your Preferred Seat (<span id="selectedSeatLabel" style="color:var(--cyan-bright);">Rear Left Window</span>)</label>
+      <label>Tap Your Preferred Seat (<span id="selectedSeatLabel" style="color:var(--cyan);">Rear Left Window</span>)</label>
       <div class="cabin-wrap">
         <div class="cabin-legend">
           <span>🟦 Selected</span>
-          <span>⬜ Available</span>
-          <span>⬛ Taken</span>
+          <span>⬜ Open</span>
+          <span>⬛ Comfort Gap</span>
         </div>
         <div class="cabin-grid" id="cabinSeatGrid"></div>
       </div>
@@ -495,18 +519,17 @@
       <div class="price-box">
         <div class="price-main">
           <div>
-            <small style="color:#cbd5e1;font-size:11px;">Zero-Surge Fixed Commuter Fare</small>
-            <h2 id="perRideFare">₹125 <span style="font-size:12px;color:#fff;">/ ride</span></h2>
+            <small style="color:var(--muted);font-size:11px;" id="tierFareLabel">Prime Comfort Fixed Fare</small>
+            <h2 id="perRideFare">₹125 <span style="font-size:12px;color:var(--text);">/ ride</span></h2>
           </div>
           <span class="pill gold" id="distBadge">22 km • 52m</span>
         </div>
         <div class="price-sub">
-          <div>5-Day Trial: <strong id="trialFare" style="color:var(--cyan-bright);">₹1,250</strong></div>
-          <div>22-Day Pass: <strong id="monthFare" style="color:#34d399;">₹5,500</strong></div>
+          <div>5-Day Trial: <strong id="trialFare" style="color:var(--cyan);">₹1,250</strong></div>
+          <div>22-Day Pass: <strong id="monthFare" style="color:#10b981;">₹5,500</strong></div>
         </div>
       </div>
 
-      <!-- CO2 & MONTHLY SAVINGS TRACKER -->
       <div class="impact-card">
         <div class="impact-grid">
           <div class="impact-cell">
@@ -520,13 +543,12 @@
         </div>
       </div>
 
-      <!-- WHATSAPP REFERRAL BUTTON -->
       <div class="ref-box">
         <div>
           <strong>Invite a Colleague • SR-CHENN27</strong>
-          <small>Fill your 4-seater pod faster on WhatsApp</small>
+          <small>Fill your comfort pod faster on WhatsApp</small>
         </div>
-        <button class="chip-btn" style="background:rgba(16,185,129,0.22);border-color:#10b981;color:#6ee7b7;" onclick="shareReferralWhatsApp()">📲 Share</button>
+        <button class="chip-btn" style="background:rgba(16,185,129,0.22);border-color:#10b981;color:#10b981;" onclick="shareReferralWhatsApp()">📲 Share</button>
       </div>
 
       <button class="btn btn-primary" onclick="confirmRiderBooking()">✅ Lock Seat & Generate Boarding Pass</button>
@@ -543,7 +565,7 @@
         <div class="bp-cell"><small>COMMUTER</small><strong id="bpName">—</strong></div>
         <div class="bp-cell"><small>BOARDING PIN</small><strong style="color:#fbbf24;font-size:15px;">4829</strong></div>
         <div class="bp-cell"><small>SHIFT WINDOW</small><strong id="bpShift">—</strong></div>
-        <div class="bp-cell"><small>SEAT SELECTED</small><strong id="bpSeat" style="color:var(--cyan-bright);">—</strong></div>
+        <div class="bp-cell"><small>TIER & SEAT</small><strong id="bpSeat" style="color:var(--cyan-bright);">—</strong></div>
       </div>
     </div>
 
@@ -553,12 +575,12 @@
         <span class="pill purple" id="upiStatusPill">ZERO FEE UPI</span>
       </div>
       <div class="plan-pills">
-        <button class="plan-pill active" id="planTrialBtn" onclick="selectPayPlan('trial')">5-Day Trial<br/><span id="upiTrialAmt" style="color:var(--cyan-bright);">₹1,250</span></button>
-        <button class="plan-pill" id="planMonthBtn" onclick="selectPayPlan('month')">22-Day Pass<br/><span id="upiMonthAmt" style="color:#34d399;">₹5,500</span></button>
+        <button class="plan-pill active" id="planTrialBtn" onclick="selectPayPlan('trial')">5-Day Trial<br/><span id="upiTrialAmt" style="color:var(--cyan);">₹1,250</span></button>
+        <button class="plan-pill" id="planMonthBtn" onclick="selectPayPlan('month')">22-Day Pass<br/><span id="upiMonthAmt" style="color:#10b981;">₹5,500</span></button>
       </div>
       <div class="upi-box">
         <div class="qr-frame"><img id="upiQrImg" src="" alt="Smart Ride UPI QR" /></div>
-        <div style="font-size:12px;font-weight:800;">Paying: <span id="upiPayAmountDisplay" style="color:#fbbf24;">₹1,250</span> • <span style="color:var(--cyan-bright);">7812830820@ybl</span></div>
+        <div style="font-size:12px;font-weight:800;">Paying: <span id="upiPayAmountDisplay" style="color:#f59e0b;">₹1,250</span> • <span style="color:var(--cyan);">7812830820@ybl</span></div>
         <button class="btn btn-outline" style="margin-top:8px;margin-bottom:0;padding:8px;font-size:12px;" onclick="launchUpiApp()">⚡ Open UPI App Directly</button>
       </div>
       <label>Enter 12-Digit UPI UTR / Reference Number *</label>
@@ -573,8 +595,8 @@
       </div>
       <div class="gps-box">
         <div class="gps-header">
-          <span style="font-size:11px;font-weight:700;color:var(--cyan-bright);" id="rGpsOrigin">Origin</span>
-          <span style="font-size:11px;font-weight:700;color:#fbbf24;" id="rGpsDest">Destination</span>
+          <span style="font-size:11px;font-weight:700;color:var(--cyan);" id="rGpsOrigin">Origin</span>
+          <span style="font-size:11px;font-weight:700;color:#f59e0b;" id="rGpsDest">Destination</span>
         </div>
         <div class="gps-track-wrap">
           <div class="gps-rail"><div class="gps-fill" id="rGpsFill"></div><div class="gps-cab-marker" id="rGpsMarker">🚖 CAB</div></div>
@@ -583,7 +605,7 @@
         <div class="gps-telemetry">
           <div><small style="color:var(--muted);">Zone</small><strong id="rGpsCurrentLoc">Navalur</strong></div>
           <div><small style="color:var(--muted);">Next Stop</small><strong id="rGpsNextStop">Sholinganallur</strong></div>
-          <div><small style="color:var(--muted);">Pod</small><strong id="rGpsSpeed">3/4 Onboard</strong></div>
+          <div><small style="color:var(--muted);">Pod</small><strong id="rGpsSpeed">2/3 Onboard</strong></div>
         </div>
       </div>
       <div class="row-2" style="margin-bottom:8px;">
@@ -594,16 +616,17 @@
     </div>
 
     <div class="card">
-      <div class="card-title"><span>2. 44-Token Pass Wallet</span><span class="pill" id="passStatus">44 TOKENS</span></div>
+      <div class="card-title"><span>2. 44-Token Pass Wallet & Safety</span><span class="pill" id="passStatus">44 TOKENS</span></div>
       <div class="stats-row">
         <div class="stat"><strong>4829</strong><span>Boarding PIN</span></div>
         <div class="stat"><strong>TN 09 CD 4821</strong><span>Fixed Cab</span></div>
         <div class="stat"><strong id="validTokens">44 / 44</strong><span>Tokens</span></div>
       </div>
-      <div class="row-2">
+      <div class="row-2" style="margin-bottom:8px;">
         <button class="btn btn-outline" style="margin:0;" onclick="pauseRide()">⏸ Pause Tomorrow</button>
-        <button class="btn btn-danger" style="margin:0;" onclick="showToast('🚨 SOS Alert sent to Ops & Emergency Contact!')">🚨 Live SOS</button>
+        <button class="btn btn-danger" style="margin:0;" onclick="triggerLiveSos()">🚨 Live GPS SOS</button>
       </div>
+      <button class="btn btn-outline" style="margin:0;font-size:11.5px;" onclick="window.location.href='tel:112'">📞 Emergency Call 112</button>
     </div>
   </div>
 
@@ -612,7 +635,7 @@
     <div class="profile-strip">
       <div>
         <strong id="dispDriverName" style="font-size:14px;display:block;">Driver Partner</strong>
-        <small id="dispDriverSub" style="color:var(--cyan-bright);font-size:11px;font-weight:700;">Complete Vehicle Details</small>
+        <small id="dispDriverSub" style="color:var(--cyan);font-size:11px;font-weight:700;">Complete Vehicle Details</small>
       </div>
       <span class="pill gold" id="driverStatusBadge">PENDING</span>
     </div>
@@ -636,11 +659,11 @@
     <div id="driverActiveConsole" style="display:none;">
       <div class="card" style="border-color:rgba(16,185,129,0.45);">
         <div class="card-title"><span><span class="live-dot"></span>Ops-Assigned Route & GPS</span><span class="pill" id="driverTripState">READY</span></div>
-        <div class="info-box"><strong id="dAssignedRouteName" style="color:#fff;">3. OMR Expressway (22 km)</strong></div>
+        <div class="info-box"><strong id="dAssignedRouteName" style="color:var(--text);">3. OMR Expressway (22 km)</strong></div>
         <div class="gps-box">
           <div class="gps-header">
-            <span style="font-size:11px;font-weight:700;color:var(--cyan-bright);" id="dGpsOrigin">Siruseri</span>
-            <span style="font-size:11px;font-weight:700;color:#fbbf24;" id="dGpsDest">Taramani</span>
+            <span style="font-size:11px;font-weight:700;color:var(--cyan);" id="dGpsOrigin">Siruseri</span>
+            <span style="font-size:11px;font-weight:700;color:#f59e0b;" id="dGpsDest">Taramani</span>
           </div>
           <div class="gps-track-wrap">
             <div class="gps-rail"><div class="gps-fill" id="dGpsFill"></div><div class="gps-cab-marker" id="dGpsMarker">🚖 CAB</div></div>
@@ -649,7 +672,7 @@
           <div class="gps-telemetry">
             <div><small style="color:var(--muted);">Zone</small><strong id="dGpsCurrentLoc">Siruseri</strong></div>
             <div><small style="color:var(--muted);">Next Stop</small><strong id="dGpsNextStop">Navalur</strong></div>
-            <div><small style="color:var(--muted);">Onboard</small><strong id="dRidersBoarded">0 / 4</strong></div>
+            <div><small style="color:var(--muted);">Onboard</small><strong id="dRidersBoarded">0 / 3</strong></div>
           </div>
         </div>
         <div class="row-2">
@@ -661,12 +684,9 @@
       <div class="card">
         <div class="card-title"><span>Monthly Payout & PIN Check</span><span class="pill gold">Bi-Weekly</span></div>
         <div class="stats-row">
-          <div class="stat"><strong id="driverBase">₹15,000</strong><span>Base (4 Pods)</span></div>
+          <div class="stat"><strong id="driverBase">₹15,000</strong><span>Base (Active Pod)</span></div>
           <div class="stat"><strong id="driverExtra">+₹2,772</strong><span>Extra Km</span></div>
-          <div class="stat"><strong id="driverBonus" style="color:#fbbf24;">₹1,500</strong><span>T-45 Bonus</span></div>
-        </div>
-        <div class="info-box" style="font-size:11px;">
-          Funded by 4 paid riders/month (4 × ₹125 × 44 = ₹22,000). Off-peak Ola/Uber freedom: 10:30 AM – 4:45 PM.
+          <div class="stat"><strong id="driverBonus" style="color:#f59e0b;">₹1,500</strong><span>T-45 Bonus</span></div>
         </div>
         <div class="timer-box">
           <strong id="waitTimer">02:00</strong>
@@ -683,7 +703,7 @@
   <!-- ==================== OPS OWNER VIEW ==================== -->
   <div id="opsView" class="view">
     <div class="profile-strip">
-      <div><strong style="font-size:14px;display:block;">Owner Control Tower</strong><small style="color:var(--cyan-bright);font-size:11px;">Cloud + Local Leads Registry</small></div>
+      <div><strong style="font-size:14px;display:block;">Owner Control Tower</strong><small style="color:var(--cyan);font-size:11px;">Cloud + Local Leads Registry</small></div>
       <span class="pill" id="opsHealth">ACTIVE</span>
     </div>
 
@@ -708,18 +728,49 @@
 
 </div>
 
-<!-- PROFILE MODAL -->
-<div class="modal-backdrop" id="profileModal" onclick="if(event.target.id==='profileModal') this.classList.remove('open')">
+<!-- SETTINGS & PROFILE MODAL -->
+<div class="modal-backdrop" id="settingsModal" onclick="if(event.target.id==='settingsModal') this.classList.remove('open')">
   <div class="modal-sheet" onclick="event.stopPropagation()">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <div><h3 style="font-size:17px;font-weight:900;">Profile & About Smart Ride</h3><span style="font-size:11px;color:var(--cyan-bright);">v6.0 • New Year 2027 Edition</span></div>
-      <button class="chip-btn" onclick="document.getElementById('profileModal').classList.remove('open')">✕ Close</button>
+      <div><h3 style="font-size:17px;font-weight:900;">Settings & Profile</h3><span style="font-size:11px;color:var(--cyan);">Smart Ride v6.1 • Chennai</span></div>
+      <button class="chip-btn" onclick="document.getElementById('settingsModal').classList.remove('open')">✕ Close</button>
     </div>
-    <div class="profile-strip"><strong id="modalUserName">Guest</strong><span class="pill purple">7812830820</span></div>
-    <div class="info-box">Smart Ride pairs verified office/college commuters in dedicated 4-seater AC sedans or 7-seater SUVs on fixed Chennai corridors with zero surge pricing, interactive seat selection, CO₂ savings tracking, and 44-token sick/govt holiday flexibility.</div>
-    <div class="row-2">
-      <button class="btn btn-green" style="margin:0;" onclick="window.open('https://api.whatsapp.com/send?phone=917812830820&text=Hi%20Smart%20Ride%20Support','_blank')">💬 WhatsApp</button>
-      <button class="btn btn-primary" style="margin:0;" onclick="window.location.href='mailto:support@smartridechennai.in'">✉️ Email</button>
+
+    <div class="profile-strip">
+      <div>
+        <strong id="modalUserName">Guest User</strong>
+        <small id="modalUserMeta" style="display:block;color:var(--muted);font-size:10.5px;">Not logged in</small>
+      </div>
+      <span class="pill purple" id="modalUserTier">STANDARD</span>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <strong>🌓 Display Mode</strong>
+        <small id="themeModeLabel">Dark Mode (Aurora) active</small>
+      </div>
+      <button class="chip-btn" onclick="toggleThemeMode()" id="themeToggleBtn">Switch to Light</button>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <strong>🌐 App Language</strong>
+        <small>Toggle between English & தமிழ்</small>
+      </div>
+      <button class="chip-btn" onclick="toggleLang()">Switch</button>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <strong>🛠️ App Updates & Queries</strong>
+        <small>v6.1 • Contact support on WhatsApp</small>
+      </div>
+      <button class="chip-btn" style="background:rgba(16,185,129,0.2);color:#10b981;border-color:#10b981;" onclick="window.open('https://api.whatsapp.com/send?phone=917812830820&text=Hi%20Smart%20Ride%20Support%20(v6.1)','_blank')">WhatsApp</button>
+    </div>
+
+    <div class="row-2" style="margin-top:8px;">
+      <button class="btn btn-primary" style="margin:0;" onclick="window.location.href='mailto:support@smartridechennai.in'">✉️ Email Support</button>
+      <button class="btn btn-danger" style="margin:0;" onclick="document.getElementById('settingsModal').classList.remove('open'); logoutUser();">🚪 Logout</button>
     </div>
   </div>
 </div>
@@ -733,10 +784,56 @@
 
   // SUPABASE CLOUD CONFIG (Paste your real sb_publishable_... key below)
   const SUPABASE_URL = "https://xfqkwsztctpxiffosxs.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_z16eRMXLqIIwo-31nfw1iw_L01eVTFA";
+  const SUPABASE_ANON_KEY = "YOUR_EXACT_sb_publishable_KEY";
 
   const hasSupabaseConfig = SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.includes("YOUR_EXACT_") && window.supabase;
   const sb = hasSupabaseConfig ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+  // ROLE-SPECIFIC 4-BOX LOGIN CARDS
+  const roleInfoContent = {
+    rider: {
+      title: "Why Smart Ride Chennai?",
+      badge: "Commuter",
+      boxes: [
+        { h: "❄️ Comfort Seat Caps", p: "4-seater sedans cap at 3 riders & 7-seater SUVs cap at 5 riders." },
+        { h: "🎟️ 44-Token Pass", p: "Pause before 8 PM on sick or govt leaves—tokens stay safe." },
+        { h: "🌱 Cut CO₂ & Costs", p: "Save roughly 50–55% vs. solo cabs and shrink commute emissions." },
+        { h: "🚨 1-Tap GPS SOS", p: "Instantly share your live Maps link with your family SOS contact." }
+      ],
+      footer: "<strong>Active Pilot Corridors:</strong> OMR Siruseri ⇄ Taramani • Red Hills ⇄ Ambattur ⇄ Koyambedu ⇄ Taramani • GST Zoho ⇄ Tambaram ⇄ Guindy ⇄ Parrys • Porur DLF • ECR • Anna Nagar."
+    },
+    driver: {
+      title: "Driver Partner Benefits",
+      badge: "Partner",
+      boxes: [
+        { h: "💰 ₹15,000 Base Retainer", p: "Paid bi-weekly for active 4-rider pods (up to 30 km/day round trip)." },
+        { h: "📏 ₹9/km Extra Pay", p: "Transparent extra-distance payout for longer IT corridor routes." },
+        { h: "⏱️ ₹1,500 T-45 Bonus", p: "Monthly punctuality bonus for reaching hubs 45 mins early." },
+        { h: "🕒 Free Off-Peak Window", p: "Keep 100% of Ola/Uber earnings from 10:30 AM to 4:45 PM." }
+      ],
+      footer: "<strong>KYC Required Once:</strong> Yellow-board RC, TN Driver Badge/DL, commercial insurance & fitness certificate. Support: 7812830820."
+    },
+    ops: {
+      title: "Control Tower Overview",
+      badge: "Admin",
+      boxes: [
+        { h: "☁️ Supabase Cloud Sync", p: "View real-time rider signups, bookings, and UPI UTR numbers." },
+        { h: "🗺️ 10 Chennai Corridors", p: "Assign and reassign driver pods across all active IT & govt routes." },
+        { h: "📥 CSV Data Export", p: "Download leads anytime for weekly backups & payout tracking." },
+        { h: "🔄 Standby Float Cab", p: "Dispatch backup cabs and broadcast corridor alerts quickly." }
+      ],
+      footer: "<strong>Security Note:</strong> Owner access is restricted by private PIN. Change OPS_ADMIN_PIN in index.html before public release."
+    }
+  };
+
+  function renderRoleInfoCard(role) {
+    const cfg = roleInfoContent[role] || roleInfoContent.rider;
+    document.getElementById("roleInfoTitle").textContent = cfg.title;
+    document.getElementById("roleInfoBadge").textContent = cfg.badge;
+    document.getElementById("roleInfoGrid").innerHTML = cfg.boxes
+      .map(b => `<div class="f-box"><strong>${b.h}</strong>${b.p}</div>`).join("");
+    document.getElementById("roleInfoFooter").innerHTML = cfg.footer;
+  }
 
   async function syncUserToCloud(userObj) {
     if (!sb) return;
@@ -792,8 +889,8 @@
       pillEl.textContent = `${data.length} Cloud Leads`;
       listEl.innerHTML = data.length
         ? data.map(b => `
-            <div style="border-bottom:1px solid #1e293b;padding:7px 0;">
-              <strong>${b.rider_name}</strong> (${b.phone}) — <span style="color:#34d399;">${b.status}</span><br/>
+            <div style="border-bottom:1px solid rgba(148,163,184,0.2);padding:7px 0;">
+              <strong>${b.rider_name}</strong> (${b.phone}) — <span style="color:#10b981;">${b.status}</span><br/>
               <small>${b.corridor} • ${b.cab_type || ""} • ₹${b.amount_paid || 0}${b.utr_number ? " • UTR: " + b.utr_number : ""}</small>
             </div>
           `).join("")
@@ -823,6 +920,7 @@
 
   let currentCity = "Chennai";
   let selectedSeats = 4;
+  let selectedTier = "prime"; // 'standard', 'prime', 'ultra'
   let selectedSeatName = "Rear Left Window";
   let selectedPayPlanType = "trial";
   let currentPerRideFare = 125;
@@ -833,6 +931,64 @@
   let currentUser = null;
   let isTamil = false;
 
+  // REAL 1-TAP GPS SOS
+  function triggerLiveSos() {
+    const sosPhone = (currentUser?.sos || "7812830820").replace(/\D/g, '');
+    const targetPhone = sosPhone.length === 10 ? `91${sosPhone}` : OPS_WHATSAPP_NUMBER;
+    const riderName = currentUser?.name || "Smart Ride Commuter";
+    const route = cityCorridors[currentCity]?.[parseInt(document.getElementById("corridorSelect")?.value || 0, 10)]?.name || "Chennai Corridor";
+
+    showToast("📍 Fetching live GPS coordinates for SOS...");
+
+    const openSosWhatsApp = (mapsLink) => {
+      const msg = `🚨 *EMERGENCY SOS — SMART RIDE*%0A• Commuter: ${riderName}%0A• Cab Plate: TN 09 CD 4821%0A• Route: ${route}%0A• Live Location: ${mapsLink}%0APlease check on me immediately.`;
+      window.open(`https://api.whatsapp.com/send?phone=${targetPhone}&text=${msg}`, '_blank');
+    };
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          openSosWhatsApp(`https://maps.google.com/?q=${lat},${lng}`);
+        },
+        () => {
+          openSosWhatsApp("GPS permission denied — please call rider immediately.");
+        },
+        { enableHighAccuracy: true, timeout: 6000 }
+      );
+    } else {
+      openSosWhatsApp("GPS not available on this browser.");
+    }
+  }
+
+  // THEME TOGGLE (LIGHT / DARK)
+  function applySavedTheme() {
+    const mode = localStorage.getItem("sr_theme_mode") || "dark";
+    const isLight = mode === "light";
+    document.body.classList.toggle("light-mode", isLight);
+    const label = document.getElementById("themeModeLabel");
+    const btn = document.getElementById("themeToggleBtn");
+    if (label) label.textContent = isLight ? "Light Mode active" : "Dark Mode (Aurora) active";
+    if (btn) btn.textContent = isLight ? "Switch to Dark" : "Switch to Light";
+  }
+
+  function toggleThemeMode() {
+    const isLight = document.body.classList.toggle("light-mode");
+    localStorage.setItem("sr_theme_mode", isLight ? "light" : "dark");
+    applySavedTheme();
+    showToast(isLight ? "☀️ Light Mode enabled" : "🌙 Dark Mode enabled");
+  }
+
+  function selectTier(tier) {
+    selectedTier = tier;
+    document.getElementById("tierStandard").classList.toggle("active", tier === "standard");
+    document.getElementById("tierPrime").classList.toggle("active", tier === "prime");
+    document.getElementById("tierUltra").classList.toggle("active", tier === "ultra");
+    updateFare();
+  }
+
+  // COMFORT-CAPPED SEAT MAP (4-Seater = Max 3, 7-Seater = Max 5)
   function renderCabinSeatMap() {
     const grid = document.getElementById("cabinSeatGrid");
     if (!grid) return;
@@ -845,7 +1001,7 @@
         </div>
         <div class="cabin-row cols-3">
           <button type="button" class="seat-btn ${selectedSeatName === 'Rear Left Window' ? 'selected' : ''}" onclick="pickSeat('Rear Left Window')">Rear L</button>
-          <button type="button" class="seat-btn taken" disabled>Taken</button>
+          <button type="button" class="seat-btn taken" disabled>Comfort<br/>Gap</button>
           <button type="button" class="seat-btn ${selectedSeatName === 'Rear Right Window' ? 'selected' : ''}" onclick="pickSeat('Rear Right Window')">Rear R</button>
         </div>
       `;
@@ -857,13 +1013,13 @@
         </div>
         <div class="cabin-row cols-3">
           <button type="button" class="seat-btn ${selectedSeatName === 'Mid Left Window' ? 'selected' : ''}" onclick="pickSeat('Mid Left Window')">Mid L</button>
-          <button type="button" class="seat-btn taken" disabled>Taken</button>
+          <button type="button" class="seat-btn taken" disabled>Comfort<br/>Gap</button>
           <button type="button" class="seat-btn ${selectedSeatName === 'Mid Right Window' ? 'selected' : ''}" onclick="pickSeat('Mid Right Window')">Mid R</button>
         </div>
         <div class="cabin-row cols-3">
-          <button type="button" class="seat-btn ${selectedSeatName === 'Back Left' ? 'selected' : ''}" onclick="pickSeat('Back Left')">Back L</button>
-          <button type="button" class="seat-btn ${selectedSeatName === 'Back Middle' ? 'selected' : ''}" onclick="pickSeat('Back Middle')">Back M</button>
-          <button type="button" class="seat-btn ${selectedSeatName === 'Back Right' ? 'selected' : ''}" onclick="pickSeat('Back Right')">Back R</button>
+          <button type="button" class="seat-btn ${selectedSeatName === 'Back Left Window' ? 'selected' : ''}" onclick="pickSeat('Back Left Window')">Back L</button>
+          <button type="button" class="seat-btn taken" disabled>Comfort<br/>Gap</button>
+          <button type="button" class="seat-btn ${selectedSeatName === 'Back Right Window' ? 'selected' : ''}" onclick="pickSeat('Back Right Window')">Back R</button>
         </div>
       `;
     }
@@ -879,7 +1035,7 @@
   function shareReferralWhatsApp() {
     const idx = parseInt(document.getElementById('corridorSelect').value || 0, 10);
     const r = cityCorridors[currentCity][idx];
-    const msg = `Hi! I'm locking a zero-surge AC cab seat on *Smart Ride Chennai* for *${r.stops[0]} → ${r.stops[4]}* (${document.getElementById('shiftSelect').value}).%0A%0AJoin my 4-seater pod using code *SR-CHENN27*:%0Ahttps://smart-ride-brown.vercel.app`;
+    const msg = `Hi! I'm locking a zero-surge AC cab seat on *Smart Ride Chennai* for *${r.stops[0]} → ${r.stops[4]}* (${document.getElementById('shiftSelect').value}).%0A%0AJoin my comfort pod using code *SR-CHENN27*:%0Ahttps://smart-ride-brown.vercel.app`;
     window.open(`https://api.whatsapp.com/send?text=${msg}`, '_blank');
   }
 
@@ -914,6 +1070,8 @@
   }
 
   window.addEventListener('load', () => {
+    applySavedTheme();
+    renderRoleInfoCard('rider');
     restoreSession();
     renderCabinSeatMap();
     setTimeout(() => document.getElementById('splashScreen')?.classList.add('hide'), 1350);
@@ -925,6 +1083,7 @@
     document.querySelectorAll('.login-form').forEach(f => f.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('form-' + role).classList.add('active');
+    renderRoleInfoCard(role);
   }
 
   function showOnlyView(viewId) {
@@ -948,7 +1107,10 @@
     const org = document.getElementById('inRiderOrg').value.trim();
     const sos = document.getElementById('inRiderSos').value.replace(/\D/g, '');
     const women = document.getElementById('inWomenOnly').checked;
-    if (!name || phone.length !== 10 || !org) { showToast('⚠️ Enter Name, 10-digit Mobile & Office/College.'); return; }
+    if (!name || phone.length !== 10 || !org || sos.length !== 10) {
+      showToast('⚠️ Enter Name, 10-digit Mobile, Office & 10-digit SOS.');
+      return;
+    }
     const u = { role: 'rider', name, phone, org, sos, women };
     saveSession(u);
     syncUserToCloud(u);
@@ -1037,12 +1199,19 @@
     const r = cityCorridors[currentCity][idx];
     const tripMult = document.getElementById('tripTypeSelect').value === 'oneway' ? 0.5 : 1;
     let fare4 = Math.round(25 + (r.km * 3.5) + (r.mins * 0.45));
-    currentPerRideFare = selectedSeats === 4 ? fare4 : Math.round(fare4 * 0.89);
+    let baseFare = selectedSeats === 4 ? fare4 : Math.round(fare4 * 0.89);
+
+    const tierExtra = selectedTier === 'ultra' ? 20 : 0;
+    currentPerRideFare = baseFare + tierExtra;
+
+    const tierName = selectedTier === 'ultra' ? 'Ultra Prime Priority Fare' : (selectedTier === 'prime' ? 'Prime Comfort Fixed Fare' : 'Standard Fixed Fare');
+    document.getElementById('tierFareLabel').textContent = tierName;
+
     const trialTotal = Math.round(currentPerRideFare * 10 * tripMult);
     const monthTotal = Math.round(currentPerRideFare * 44 * tripMult);
 
     document.getElementById('distBadge').textContent = `${r.km} km • ${r.mins}m`;
-    document.getElementById('perRideFare').innerHTML = `₹${currentPerRideFare} <span style="font-size:12px;color:#fff;">/ ride</span>`;
+    document.getElementById('perRideFare').innerHTML = `₹${currentPerRideFare} <span style="font-size:12px;color:var(--text);">/ ride</span>`;
     document.getElementById('trialFare').textContent = `₹${trialTotal.toLocaleString('en-IN')}`;
     document.getElementById('monthFare').textContent = `₹${monthTotal.toLocaleString('en-IN')}`;
     document.getElementById('upiTrialAmt').textContent = `₹${trialTotal.toLocaleString('en-IN')}`;
@@ -1063,11 +1232,11 @@
     const shift = document.getElementById('shiftSelect').value;
     document.getElementById('bpName').textContent = currentUser?.name || 'Commuter';
     document.getElementById('bpShift').textContent = shift;
-    document.getElementById('bpSeat').textContent = selectedSeatName;
+    document.getElementById('bpSeat').textContent = `${selectedTier.toUpperCase()} • ${selectedSeatName}`;
     document.getElementById('digitalBoardingPass').style.display = 'block';
     document.getElementById('riderGpsCard').style.display = 'block';
     renderGpsTracker('r', r, 1);
-    saveLeadLocally({ type: "Rider Booking", name: currentUser?.name, phone: currentUser?.phone, details: `${r.stops[0]}→${r.stops[4]} | ${shift} | ${selectedSeatName}` });
+    saveLeadLocally({ type: "Rider Booking", name: currentUser?.name, phone: currentUser?.phone, details: `${r.stops[0]}→${r.stops[4]} | ${selectedTier.toUpperCase()} | ${selectedSeatName}` });
     syncBookingToCloud({
       rider_name: currentUser?.name || "Commuter",
       phone: currentUser?.phone || "",
@@ -1075,11 +1244,11 @@
       corridor: r.name,
       shift_window: shift,
       trip_type: document.getElementById("tripTypeSelect").value,
-      cab_type: `${selectedSeats}-Seater AC (${selectedSeatName})`,
+      cab_type: `${selectedSeats}-Seater ${selectedTier.toUpperCase()} (${selectedSeatName})`,
       amount_paid: getPayAmt(),
       status: "SEAT_LOCKED"
     });
-    showToast(`✅ Seat (${selectedSeatName}) Locked!`);
+    showToast(`✅ ${selectedTier.toUpperCase()} seat (${selectedSeatName}) locked!`);
   }
 
   function openUpiPaymentSection() { document.getElementById('upiPaymentCard').style.display = 'block'; refreshUpiQr(); }
@@ -1101,7 +1270,7 @@
     const utr = document.getElementById('upiUtrInput').value.trim();
     if (utr.length < 8) { showToast('⚠️ Enter valid 12-digit UPI UTR.'); return; }
     const r = cityCorridors[currentCity][parseInt(document.getElementById("corridorSelect").value || 0, 10)];
-    saveLeadLocally({ type: "UPI Paid", name: currentUser?.name, phone: currentUser?.phone, details: `₹${getPayAmt()} UTR: ${utr} | ${selectedSeatName}` });
+    saveLeadLocally({ type: "UPI Paid", name: currentUser?.name, phone: currentUser?.phone, details: `₹${getPayAmt()} UTR: ${utr} | ${selectedTier.toUpperCase()} | ${selectedSeatName}` });
     syncBookingToCloud({
       rider_name: currentUser?.name || "Commuter",
       phone: currentUser?.phone || "",
@@ -1109,7 +1278,7 @@
       corridor: r.name,
       shift_window: document.getElementById("shiftSelect").value,
       trip_type: document.getElementById("tripTypeSelect").value,
-      cab_type: `${selectedSeats}-Seater AC (${selectedSeatName})`,
+      cab_type: `${selectedSeats}-Seater ${selectedTier.toUpperCase()} (${selectedSeatName})`,
       amount_paid: getPayAmt(),
       utr_number: utr,
       status: "UPI_PAID"
@@ -1122,7 +1291,7 @@
   function sendWhatsAppBooking() {
     const idx = parseInt(document.getElementById('corridorSelect').value || 0, 10);
     const r = cityCorridors[currentCity][idx];
-    const msg = `Hi Smart Ride,%0A*New Year 2027 Seat Request*%0A• Name: ${currentUser?.name || ''}%0A• Mobile: ${currentUser?.phone || ''}%0A• Route: ${r.name}%0A• Shift: ${document.getElementById('shiftSelect').value}%0A• Seat: ${selectedSeats}-Seater (${selectedSeatName})%0A• Fare: ₹${currentPerRideFare}/ride`;
+    const msg = `Hi Smart Ride,%0A*New Year 2027 Seat Request*%0A• Name: ${currentUser?.name || ''}%0A• Mobile: ${currentUser?.phone || ''}%0A• Tier: ${selectedTier.toUpperCase()}%0A• Route: ${r.name}%0A• Shift: ${document.getElementById('shiftSelect').value}%0A• Seat: ${selectedSeats}-Seater (${selectedSeatName})%0A• Fare: ₹${currentPerRideFare}/ride`;
     window.open(`https://api.whatsapp.com/send?phone=${OPS_WHATSAPP_NUMBER}&text=${msg}`, '_blank');
   }
 
@@ -1141,7 +1310,7 @@
     const leads = JSON.parse(localStorage.getItem("sr_leads_db") || "[]");
     document.getElementById('leadsCountPill').textContent = `${leads.length} Local Leads`;
     document.getElementById('opsLeadsList').innerHTML = leads.length
-      ? leads.map(l => `<div style="border-bottom:1px solid #1e293b;padding:6px 0;"><strong>${l.type}: ${l.name}</strong> (${l.phone})<br/><small>${l.details} • ${l.time}</small></div>`).join('')
+      ? leads.map(l => `<div style="border-bottom:1px solid rgba(148,163,184,0.2);padding:6px 0;"><strong>${l.type}: ${l.name}</strong> (${l.phone})<br/><small>${l.details} • ${l.time}</small></div>`).join('')
       : 'No bookings saved on this device yet.';
   }
   function exportLeadsCsv() {
@@ -1186,26 +1355,26 @@
   }
   function verifyPin() {
     if (document.getElementById('pinInput').value.trim() === '4829') {
-      boardedCount = Math.min(4, boardedCount + 1);
-      document.getElementById('dRidersBoarded').textContent = `${boardedCount} / 4`;
+      boardedCount = Math.min(3, boardedCount + 1);
+      document.getElementById('dRidersBoarded').textContent = `${boardedCount} / 3`;
       showToast('✅ PIN Verified!');
     } else showToast('❌ Use test PIN 4829');
   }
-  function openProfileModal() {
-    document.getElementById('modalUserName').textContent = currentUser ? `${currentUser.name} (${currentUser.role})` : 'Guest User';
-    document.getElementById('profileModal').classList.add('open');
+
+  function openSettingsModal() {
+    document.getElementById('modalUserName').textContent = currentUser ? `${currentUser.name}` : 'Guest User';
+    document.getElementById('modalUserMeta').textContent = currentUser ? `${currentUser.role.toUpperCase()} • +91 ${currentUser.phone}` : 'Not logged in';
+    document.getElementById('modalUserTier').textContent = selectedTier.toUpperCase();
+    applySavedTheme();
+    document.getElementById('settingsModal').classList.add('open');
   }
 
   function toggleLang() {
     isTamil = !isTamil;
     document.getElementById('langBtn').textContent = isTamil ? 'EN' : 'தமிழ்';
     document.getElementById('subtitle').textContent = isTamil ? 'சென்னை • 4 & 7-சீட்டர் AC கார்' : 'Chennai • 4 & 7-Seater AC';
-    const hh = document.getElementById('heroHeading');
-    const hs = document.getElementById('heroSub');
     const st = document.getElementById('signInTitle');
     const ch = document.getElementById('corridorHeading');
-    if (hh) hh.textContent = isTamil ? 'சர்ஜ் கட்டணம் இல்லை. தினமும் AC கார் 🚘✨' : 'Zero Surge. Same Co-Riders. Daily AC 🚘✨';
-    if (hs) hs.textContent = isTamil ? 'ஒருமுறை லாக்-இன் செய்தால் போதும்; நீங்கள் லாக்-அவுட் செய்யும் வரை அப்படியே இருக்கும்.' : 'Sign in once—your session stays active automatically until you tap Logout.';
     if (st) st.textContent = isTamil ? 'ஸ்மார்ட் ரைடு லாக்-இன்' : 'Sign In to Smart Ride';
     if (ch) ch.textContent = isTamil ? '1. வழித்தடம் & நேரத்தைத் தேர்ந்தெடுக்கவும்' : '1. Select Corridor & Shift';
     showToast(isTamil ? 'தமிழ் மொழி மாற்றப்பட்டது' : 'Switched to English');
