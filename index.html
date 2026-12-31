@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Smart Ride v6.1 — New Year 2027 Chennai AC Cab Pool</title>
+  <title>Smart Ride v7.0 — New Year 2027 Chennai AC Cab Pool</title>
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#06b6d4">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,8 +12,8 @@
   <style>
     :root {
       --bg: #03060f;
-      --card: rgba(13, 21, 39, 0.84);
-      --input-bg: rgba(3, 6, 15, 0.86);
+      --card: rgba(13, 21, 39, 0.86);
+      --input-bg: rgba(3, 6, 15, 0.88);
       --border: rgba(56, 189, 248, 0.25);
       --cyan: #06b6d4;
       --cyan-bright: #38bdf8;
@@ -25,41 +25,43 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --subtle-bg: rgba(3, 6, 15, 0.72);
+      --drawer-bg: #091021;
     }
 
     body.light-mode {
       --bg: #f1f5f9;
-      --card: rgba(255, 255, 255, 0.94);
+      --card: rgba(255, 255, 255, 0.95);
       --input-bg: #f8fafc;
       --border: rgba(14, 165, 233, 0.3);
       --text: #0f172a;
       --muted: #475569;
       --subtle-bg: #e2e8f0;
+      --drawer-bg: #ffffff;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     body {
-      background: var(--bg);
-      color: var(--text); max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 52px; overflow-x: hidden;
-      position: relative; transition: background 0.25s ease, color 0.25s ease;
+      background: var(--bg); color: var(--text);
+      max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 84px;
+      overflow-x: hidden; position: relative; transition: background 0.25s ease, color 0.25s ease;
     }
 
-    /* GLOWING AURORA BACKGROUND */
+    /* AURORA BACKGROUND */
     .aurora-bg {
-      position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+      position: fixed; inset: 0; z-index: -1; pointer-events: none;
       background:
         radial-gradient(circle at 12% 10%, rgba(6, 182, 212, 0.26) 0%, transparent 42%),
         radial-gradient(circle at 88% 18%, rgba(139, 92, 246, 0.24) 0%, transparent 42%),
         radial-gradient(circle at 50% 88%, rgba(245, 158, 11, 0.16) 0%, transparent 46%);
       animation: auroraFloat 10s ease-in-out infinite alternate;
     }
-    body.light-mode .aurora-bg { opacity: 0.35; }
+    body.light-mode .aurora-bg { opacity: 0.32; }
     @keyframes auroraFloat {
-      0% { filter: hue-rotate(0deg) brightness(1); transform: scale(1); }
-      100% { filter: hue-rotate(14deg) brightness(1.08); transform: scale(1.04); }
+      0% { filter: hue-rotate(0deg); transform: scale(1); }
+      100% { filter: hue-rotate(14deg); transform: scale(1.04); }
     }
 
-    /* MOVING CAR SPLASH */
+    /* SPLASH */
     #splashScreen {
       position: fixed; inset: 0; z-index: 999;
       background: radial-gradient(circle at center, #0c1832 0%, #03060e 100%);
@@ -67,53 +69,70 @@
       transition: opacity 0.4s ease, visibility 0.4s ease;
     }
     #splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-    .splash-title {
-      font-size: 27px; font-weight: 900; letter-spacing: 0.7px; margin-top: 14px;
-      background: linear-gradient(90deg, #fff, #38bdf8, #fbbf24);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
+    .splash-title { font-size: 27px; font-weight: 900; margin-top: 14px; background: linear-gradient(90deg, #fff, #38bdf8, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .splash-sub { font-size: 11.5px; color: var(--cyan-bright); margin-top: 4px; font-weight: 600; }
     .road-stage { width: 260px; height: 64px; position: relative; overflow: hidden; border-bottom: 2px solid rgba(56, 189, 248, 0.5); }
-    .road-dashes {
-      position: absolute; bottom: 6px; left: 0; width: 200%; height: 2px;
-      background: repeating-linear-gradient(90deg, #38bdf8 0 18px, transparent 18px 34px);
-      animation: roadMove 0.6s linear infinite;
-    }
+    .road-dashes { position: absolute; bottom: 6px; left: 0; width: 200%; height: 2px; background: repeating-linear-gradient(90deg, #38bdf8 0 18px, transparent 18px 34px); animation: roadMove 0.6s linear infinite; }
     @keyframes roadMove { from { transform: translateX(0); } to { transform: translateX(-34px); } }
-    .moving-car { position: absolute; bottom: 10px; left: -70px; width: 68px; height: 32px; animation: carDrive 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .moving-car { position: absolute; bottom: 10px; left: -70px; width: 68px; height: 32px; animation: carDrive 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     @keyframes carDrive { 0% { left: -70px; } 55% { left: 96px; } 100% { left: 270px; } }
 
-    /* HEADER */
+    /* HEADER WITH LEFT MENU + RIGHT AVATAR */
     header {
       position: sticky; top: 0; z-index: 60;
       background: rgba(3, 6, 15, 0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.25); padding: 10px 12px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25); padding: 9px 11px;
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
-    body.light-mode header { background: rgba(255, 255, 255, 0.92); }
-    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    body.light-mode header { background: rgba(255, 255, 255, 0.94); }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.35);
+      background: var(--subtle-bg); color: var(--text); font-size: 16px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .logo-badge {
-      width: 34px; height: 34px; border-radius: 10px;
+      width: 32px; height: 32px; border-radius: 10px;
       background: linear-gradient(135deg, #06b6d4, #8b5cf6 55%, #f59e0b);
-      display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; font-size: 14px; flex-shrink: 0;
-      box-shadow: 0 0 16px rgba(6, 182, 212, 0.45);
+      display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; font-size: 13px; flex-shrink: 0;
     }
-    .brand h1 {
-      font-size: 15px; font-weight: 900; white-space: nowrap;
-      background: linear-gradient(90deg, #0284c7, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .brand span { font-size: 9.5px; color: var(--cyan); display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 132px; }
-    .header-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .brand h1 { font-size: 14.5px; font-weight: 900; white-space: nowrap; background: linear-gradient(90deg, #0284c7, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .brand span { font-size: 9.5px; color: var(--cyan); display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .chip-btn {
-      background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(56, 189, 248, 0.4); color: var(--cyan-bright);
-      padding: 6px 8px; border-radius: 18px; font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      background: var(--subtle-bg); border: 1px solid rgba(56, 189, 248, 0.4); color: var(--cyan);
+      padding: 6px 9px; border-radius: 18px; font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
-    body.light-mode .chip-btn { background: #e2e8f0; color: #0369a1; }
-    .chip-btn.profile-trigger { border-color: rgba(139, 92, 246, 0.65); color: #ddd6fe; background: rgba(139, 92, 246, 0.22); }
-    body.light-mode .chip-btn.profile-trigger { color: #5b21b6; background: #ede9fe; }
-    .chip-btn.logout-btn { border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; background: rgba(239, 68, 68, 0.16); display: none; }
-    body.light-mode .chip-btn.logout-btn { color: #b91c1c; background: #fee2e2; }
+    .avatar-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #a78bfa;
+      background: linear-gradient(135deg, #8b5cf6, #06b6d4); color: #fff;
+      font-weight: 900; font-size: 13px; cursor: pointer; flex-shrink: 0;
+    }
 
+    /* LEFT & RIGHT SLIDE DRAWERS */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(4px);
+      z-index: 100; display: none; opacity: 0; transition: opacity 0.25s ease;
+    }
+    .drawer-backdrop.open { display: block; opacity: 1; }
+    .drawer {
+      position: fixed; top: 0; bottom: 0; width: 290px; max-width: 82vw;
+      background: var(--drawer-bg); z-index: 101; padding: 18px 14px 24px;
+      overflow-y: auto; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 36px rgba(0, 0, 0, 0.6); color: var(--text);
+    }
+    .drawer.left { left: 0; transform: translateX(-105%); border-right: 1px solid var(--border); }
+    .drawer.right { right: 0; transform: translateX(105%); border-left: 1px solid var(--border); }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .drawer-item {
+      width: 100%; text-align: left; background: var(--subtle-bg); border: 1px solid rgba(148, 163, 184, 0.18);
+      color: var(--text); padding: 11px 12px; border-radius: 12px; margin-bottom: 8px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-item small { display: block; font-size: 10px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+
+    /* LAYOUT & CARDS */
     .container { padding: 14px; }
     .view { display: none; animation: fadeIn 0.25s ease; }
     .view.active { display: block; }
@@ -127,21 +146,19 @@
     .ny-banner strong { font-size: 12.5px; color: #fbbf24; display: block; }
     body.light-mode .ny-banner strong { color: #b45309; }
     .ny-banner small { font-size: 10.5px; color: var(--text); display: block; }
-    .ny-badge {
-      background: linear-gradient(135deg, #f59e0b, #ec4899); color: #fff; font-size: 9.5px; font-weight: 900;
-      padding: 4px 8px; border-radius: 14px; white-space: nowrap; flex-shrink: 0;
-    }
+    .ny-badge { background: linear-gradient(135deg, #f59e0b, #ec4899); color: #fff; font-size: 9.5px; font-weight: 900; padding: 4px 8px; border-radius: 14px; white-space: nowrap; }
 
     .card {
       background: var(--card); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 14px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
     }
-    .card-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .card-title { font-size: 13.5px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .pill { font-size: 10px; padding: 3px 9px; border-radius: 20px; font-weight: 700; white-space: nowrap; background: rgba(16, 185, 129, 0.18); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.45); }
     .pill.gold { background: rgba(245, 158, 11, 0.18); color: #f59e0b; border-color: rgba(245, 158, 11, 0.45); }
     .pill.purple { background: rgba(139, 92, 246, 0.22); color: #a78bfa; border-color: rgba(139, 92, 246, 0.48); }
     .pill.cyan { background: rgba(6, 182, 212, 0.18); color: var(--cyan); border-color: rgba(6, 182, 212, 0.48); }
+    .pill.red { background: rgba(239, 68, 68, 0.18); color: #ef4444; border-color: rgba(239, 68, 68, 0.45); }
 
     label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
     select, input[type="text"], input[type="tel"], input[type="number"], input[type="password"] {
@@ -151,22 +168,12 @@
     select:focus, input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.16); }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 
-    .hero-banner {
-      background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(139, 92, 246, 0.22), rgba(245, 158, 11, 0.14));
-      border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 18px; padding: 14px; margin-bottom: 12px;
-    }
-    .hero-banner h2 { font-size: 15px; font-weight: 900; margin-bottom: 4px; color: var(--text); }
-    .hero-banner p { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
-
     .role-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 14px; }
     .role-tab {
       background: var(--subtle-bg); border: 1.5px solid rgba(148, 163, 184, 0.25); color: var(--muted);
       padding: 10px 6px; border-radius: 13px; font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: center;
     }
-    .role-tab.active {
-      border-color: var(--cyan); background: linear-gradient(135deg, rgba(6, 182, 212, 0.28), rgba(139, 92, 246, 0.22));
-      color: var(--text); box-shadow: 0 4px 16px rgba(6, 182, 212, 0.22);
-    }
+    .role-tab.active { border-color: var(--cyan); background: linear-gradient(135deg, rgba(6, 182, 212, 0.28), rgba(139, 92, 246, 0.22)); color: var(--text); }
     .login-form { display: none; }
     .login-form.active { display: block; }
 
@@ -179,12 +186,15 @@
     .toggle-row small { display: block; font-size: 10px; color: var(--muted); font-weight: 400; }
 
     .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
-    .f-box {
-      background: var(--subtle-bg); border: 1px solid rgba(56, 189, 248, 0.24);
-      border-radius: 13px; padding: 11px; font-size: 11px; line-height: 1.4; color: var(--muted);
-    }
+    .f-box { background: var(--subtle-bg); border: 1px solid rgba(56, 189, 248, 0.24); border-radius: 13px; padding: 11px; font-size: 11px; line-height: 1.4; color: var(--muted); }
     .f-box strong { display: block; color: var(--cyan); font-size: 12px; margin-bottom: 3px; }
     .home-footer { text-align: center; font-size: 11px; color: var(--muted); padding: 6px 4px 10px; line-height: 1.6; }
+
+    /* POD FILLING BAR */
+    .pod-bar-wrap { background: var(--subtle-bg); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 12px; padding: 9px 11px; margin-bottom: 12px; }
+    .pod-bar-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-bottom: 5px; }
+    .pod-rail { height: 7px; background: rgba(148, 163, 184, 0.25); border-radius: 6px; overflow: hidden; }
+    .pod-fill { height: 100%; width: 75%; background: linear-gradient(90deg, #06b6d4, #10b981); border-radius: 6px; }
 
     /* TIER SELECTOR */
     .tier-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
@@ -192,62 +202,29 @@
       background: var(--subtle-bg); border: 1.5px solid rgba(148, 163, 184, 0.25); color: var(--muted);
       padding: 8px 4px; border-radius: 11px; font-size: 10.5px; font-weight: 800; cursor: pointer; text-align: center;
     }
-    .tier-pill.active {
-      border-color: var(--gold); background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(139, 92, 246, 0.18));
-      color: var(--text);
-    }
+    .tier-pill.active { border-color: var(--gold); background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(139, 92, 246, 0.18)); color: var(--text); }
 
     .cab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .cab-option {
-      background: var(--subtle-bg); border: 1.5px solid rgba(148, 163, 184, 0.22); border-radius: 14px;
-      padding: 10px; cursor: pointer; text-align: left; color: var(--text);
-    }
+    .cab-option { background: var(--subtle-bg); border: 1.5px solid rgba(148, 163, 184, 0.22); border-radius: 14px; padding: 10px; cursor: pointer; text-align: left; color: var(--text); }
     .cab-option.selected { border-color: var(--cyan); background: linear-gradient(135deg, rgba(6, 182, 212, 0.24), rgba(139, 92, 246, 0.16)); }
     .cab-option strong { display: block; font-size: 13px; margin-bottom: 2px; }
     .cab-option small { color: var(--muted); font-size: 10.5px; display: block; }
 
-    /* INTERACTIVE CABIN SEAT MAP */
-    .cabin-wrap {
-      background: var(--subtle-bg); border: 1px solid rgba(56, 189, 248, 0.32);
-      border-radius: 15px; padding: 12px; margin-bottom: 12px;
-    }
+    /* CABIN SEAT MAP */
+    .cabin-wrap { background: var(--subtle-bg); border: 1px solid rgba(56, 189, 248, 0.32); border-radius: 15px; padding: 12px; margin-bottom: 12px; }
     .cabin-legend { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-bottom: 9px; }
     .cabin-grid { display: grid; gap: 8px; max-width: 268px; margin: 0 auto; }
     .cabin-row { display: grid; gap: 8px; }
     .cabin-row.cols-2 { grid-template-columns: 1fr 1fr; }
     .cabin-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
     .seat-btn {
-      background: var(--card); border: 1.5px solid rgba(56, 189, 248, 0.38);
-      color: var(--text); padding: 9px 4px; border-radius: 11px; font-size: 10px; font-weight: 700;
-      cursor: pointer; text-align: center; transition: all 0.18s ease;
+      background: var(--card); border: 1.5px solid rgba(56, 189, 248, 0.38); color: var(--text);
+      padding: 9px 4px; border-radius: 11px; font-size: 10px; font-weight: 700; cursor: pointer; text-align: center;
     }
-    .seat-btn.driver-seat {
-      background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.45); color: #f59e0b; cursor: default;
-    }
-    .seat-btn.taken {
-      background: rgba(71, 85, 105, 0.28); border-color: rgba(148, 163, 184, 0.25); color: var(--muted); cursor: not-allowed;
-    }
-    .seat-btn.selected {
-      background: linear-gradient(135deg, #06b6d4, #8b5cf6); border-color: #fff; color: #fff;
-      box-shadow: 0 0 14px rgba(6, 182, 212, 0.5);
-    }
-
-    .impact-card {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(6, 182, 212, 0.14));
-      border: 1px solid rgba(16, 185, 129, 0.42); border-radius: 16px; padding: 12px; margin-bottom: 12px;
-    }
-    .impact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; }
-    .impact-cell { background: var(--subtle-bg); padding: 9px; border-radius: 12px; }
-    .impact-cell strong { display: block; font-size: 16px; color: #10b981; }
-    .impact-cell small { font-size: 10px; color: var(--muted); }
-
-    .ref-box {
-      background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(236, 72, 153, 0.16));
-      border: 1px dashed rgba(139, 92, 246, 0.55); border-radius: 14px; padding: 11px; margin-bottom: 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .ref-box strong { font-size: 12px; color: var(--text); display: block; }
-    .ref-box small { font-size: 10px; color: var(--muted); }
+    .seat-btn.driver-seat { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.45); color: #f59e0b; cursor: default; }
+    .seat-btn.taken { background: rgba(71, 85, 105, 0.28); border-color: rgba(148, 163, 184, 0.25); color: var(--muted); cursor: not-allowed; }
+    .seat-btn.locked-tier { background: rgba(148, 163, 184, 0.14); border-color: rgba(148, 163, 184, 0.3); color: var(--muted); cursor: not-allowed; }
+    .seat-btn.selected { background: linear-gradient(135deg, #06b6d4, #8b5cf6); border-color: #fff; color: #fff; box-shadow: 0 0 14px rgba(6, 182, 212, 0.5); }
 
     .price-box {
       background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(139, 92, 246, 0.16), rgba(245, 158, 11, 0.15));
@@ -257,7 +234,14 @@
     .price-main h2 { font-size: 27px; color: #f59e0b; font-weight: 900; }
     .price-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; padding-top: 9px; border-top: 1px dashed rgba(148, 163, 184, 0.3); font-size: 11px; }
 
+    .impact-card { background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(6, 182, 212, 0.14)); border: 1px solid rgba(16, 185, 129, 0.42); border-radius: 16px; padding: 12px; margin-bottom: 12px; }
+    .impact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; }
+    .impact-cell { background: var(--subtle-bg); padding: 9px; border-radius: 12px; }
+    .impact-cell strong { display: block; font-size: 16px; color: #10b981; }
+    .impact-cell small { font-size: 10px; color: var(--muted); }
+
     .btn { width: 100%; padding: 11.5px; border-radius: 13px; border: none; font-weight: 800; font-size: 13px; cursor: pointer; margin-bottom: 8px; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: linear-gradient(135deg, #06b6d4, #3b82f6); color: #fff; }
     .btn-green { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
     .btn-gold { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
@@ -266,9 +250,9 @@
     .btn-danger { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.55); color: #ef4444; }
 
     .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    .stat { background: var(--subtle-bg); padding: 10px 6px; border-radius: 12px; text-align: center; border: 1px solid rgba(56, 189, 248, 0.2); }
-    .stat strong { display: block; font-size: 13.5px; color: var(--cyan); }
-    .stat span { font-size: 10px; color: var(--muted); }
+    .stat { background: var(--subtle-bg); padding: 10px 4px; border-radius: 12px; text-align: center; border: 1px solid rgba(56, 189, 248, 0.2); }
+    .stat strong { display: block; font-size: 12.5px; color: var(--cyan); white-space: nowrap; }
+    .stat span { font-size: 9.5px; color: var(--muted); }
 
     .profile-strip {
       background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(139, 92, 246, 0.18));
@@ -276,18 +260,12 @@
       display: flex; justify-content: space-between; align-items: center;
     }
 
-    .boarding-pass {
-      background: linear-gradient(135deg, #0b1930, #161436); border: 1.5px solid #38bdf8;
-      border-radius: 16px; padding: 14px; margin-bottom: 14px; display: none; color: #f8fafc;
-    }
+    .boarding-pass { background: linear-gradient(135deg, #0b1930, #161436); border: 1.5px solid #38bdf8; border-radius: 16px; padding: 14px; margin-bottom: 14px; display: none; color: #f8fafc; }
     .bp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11.5px; margin-top: 8px; }
     .bp-cell { background: rgba(3, 6, 15, 0.65); padding: 8px; border-radius: 9px; }
     .bp-cell small { display: block; font-size: 9.5px; color: #94a3b8; }
 
-    .upi-box {
-      background: linear-gradient(135deg, rgba(139, 92, 246, 0.16), rgba(16, 185, 129, 0.14));
-      border: 1px solid rgba(139, 92, 246, 0.45); border-radius: 16px; padding: 13px; margin-bottom: 12px; text-align: center;
-    }
+    .upi-box { background: linear-gradient(135deg, rgba(139, 92, 246, 0.16), rgba(16, 185, 129, 0.14)); border: 1px solid rgba(139, 92, 246, 0.45); border-radius: 16px; padding: 13px; margin-bottom: 12px; text-align: center; }
     .qr-frame { background: #fff; padding: 8px; border-radius: 14px; display: inline-block; margin: 8px 0; }
     .qr-frame img { width: 150px; height: 150px; display: block; }
     .plan-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
@@ -305,28 +283,46 @@
     .gps-stops-list { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 8px; gap: 4px; }
     .gps-stops-list span.passed { color: var(--cyan); font-weight: 700; }
     .gps-telemetry { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; background: var(--card); padding: 8px; border-radius: 10px; font-size: 11px; text-align: center; }
-    .gps-telemetry strong { display: block; color: var(--text); font-size: 12px; }
 
     .info-box { font-size: 11.5px; color: var(--muted); line-height: 1.55; background: var(--subtle-bg); padding: 11px; border-radius: 12px; margin-bottom: 10px; border: 1px solid rgba(148, 163, 184, 0.22); }
     .timer-box { background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(234, 88, 12, 0.12)); border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 13px; padding: 10px; text-align: center; margin-bottom: 10px; }
     .timer-box strong { font-size: 22px; color: #f59e0b; display: block; }
 
-    /* SETTINGS MODAL */
-    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 4, 10, 0.84); backdrop-filter: blur(8px); z-index: 90; align-items: flex-end; justify-content: center; }
-    .modal-backdrop.open { display: flex; }
-    .modal-sheet { background: var(--card); border-top: 1px solid rgba(56, 189, 248, 0.45); border-radius: 24px 24px 0 0; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; padding: 18px 16px 28px; color: var(--text); }
-    .setting-row {
-      display: flex; align-items: center; justify-content: space-between; padding: 11px 12px;
-      background: var(--subtle-bg); border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 12px; margin-bottom: 9px;
+    /* FLOATING AI ROBO CHATBOT */
+    .ai-fab {
+      position: fixed; right: 16px; bottom: 18px; z-index: 80;
+      width: 54px; height: 54px; border-radius: 50%; border: 2px solid #fff;
+      background: linear-gradient(135deg, #06b6d4, #8b5cf6); color: #fff;
+      font-size: 24px; cursor: pointer; box-shadow: 0 8px 26px rgba(6, 182, 212, 0.55);
+      display: flex; align-items: center; justify-content: center;
     }
-    .setting-row strong { font-size: 12.5px; display: block; }
-    .setting-row small { font-size: 10.5px; color: var(--muted); }
+    .ai-panel {
+      position: fixed; right: 12px; bottom: 80px; width: calc(100% - 24px); max-width: 390px; height: 430px; max-height: 70vh;
+      background: var(--drawer-bg); border: 1.5px solid rgba(56, 189, 248, 0.55); border-radius: 20px;
+      z-index: 85; display: none; flex-direction: column; overflow: hidden;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+    }
+    .ai-panel.open { display: flex; }
+    .ai-head {
+      padding: 11px 14px; background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(139, 92, 246, 0.25));
+      border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+    }
+    .ai-msgs { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .msg { max-width: 86%; padding: 9px 11px; border-radius: 13px; font-size: 12px; line-height: 1.45; }
+    .msg.bot { background: var(--subtle-bg); border: 1px solid var(--border); align-self: flex-start; color: var(--text); }
+    .msg.user { background: linear-gradient(135deg, #06b6d4, #3b82f6); color: #fff; align-self: flex-end; }
+    .ai-chips { display: flex; gap: 6px; padding: 0 10px 8px; overflow-x: auto; }
+    .ai-chip { white-space: nowrap; font-size: 10.5px; font-weight: 700; padding: 5px 9px; border-radius: 14px; border: 1px solid var(--cyan); background: rgba(6, 182, 212, 0.14); color: var(--cyan); cursor: pointer; }
+    .ai-input-row { display: flex; gap: 6px; padding: 9px 10px; border-top: 1px solid var(--border); background: var(--card); }
+    .ai-input-row input { margin: 0; flex: 1; padding: 9px 10px; font-size: 12px; }
+    .ai-input-row button { width: auto; margin: 0; padding: 0 14px; }
 
+    /* TOP-SAFE TOAST */
     .toast {
-      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
       background: #0f172a; border: 1px solid var(--cyan); color: #f8fafc;
-      padding: 9px 14px; border-radius: 20px; font-size: 11.5px; font-weight: 700;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.75); display: none; z-index: 120;
+      padding: 7px 14px; border-radius: 20px; font-size: 11px; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.75); display: none; z-index: 150;
       max-width: 90%; text-align: center; pointer-events: none;
     }
   </style>
@@ -334,6 +330,7 @@
 <body>
 <div class="aurora-bg"></div>
 
+<!-- SPLASH -->
 <div id="splashScreen">
   <div class="road-stage">
     <div class="road-dashes"></div>
@@ -347,28 +344,93 @@
       <path d="M33 13 L74 13 L86 27 L25 27 Z" fill="#060d1f"/>
       <circle cx="29" cy="46" r="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
       <circle cx="91" cy="46" r="8" fill="#0f172a" stroke="#fbbf24" stroke-width="2.5"/>
-      <rect x="109" y="34" width="6" height="4" rx="2" fill="#fef08a"/>
     </svg>
   </div>
   <div class="splash-title">SMART RIDE</div>
-  <div class="splash-sub">New Year 2027 Launch • Chennai AC Cab Pool</div>
+  <div class="splash-sub">v7.0 • New Year 2027 Chennai Edition</div>
 </div>
 
+<!-- HEADER (LEFT DRAWER ☰ + RIGHT PROFILE AVATAR) -->
 <header>
-  <div class="brand">
+  <div class="header-left">
+    <button class="icon-btn" onclick="openDrawer('left')" aria-label="Menu">☰</button>
     <div class="logo-badge">SR</div>
-    <div>
+    <div class="brand">
       <h1>Smart Ride</h1>
-      <span id="subtitle">Chennai • 4 & 7-Seater AC</span>
+      <span id="subtitle">Chennai • v7.0</span>
     </div>
   </div>
-  <div class="header-actions">
-    <button class="chip-btn profile-trigger" onclick="openSettingsModal()">⚙️ Settings</button>
+  <div class="header-right">
     <button class="chip-btn" onclick="toggleLang()" id="langBtn">தமிழ்</button>
-    <button class="chip-btn logout-btn" onclick="logoutUser()" id="logoutBtn">Logout</button>
+    <button class="avatar-btn" onclick="openDrawer('right')" id="avatarBtn">👤</button>
   </div>
 </header>
 
+<!-- DRAWER BACKDROP -->
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawers()"></div>
+
+<!-- LEFT NAVIGATION DRAWER -->
+<aside class="drawer left" id="leftDrawer">
+  <div class="drawer-head">
+    <div>
+      <strong style="font-size:15px;">Smart Ride Menu</strong>
+      <small id="leftRoleLabel" style="display:block;color:var(--cyan);font-size:10.5px;">Guest Mode</small>
+    </div>
+    <button class="chip-btn" onclick="closeDrawers()">✕</button>
+  </div>
+  <div id="leftNavItems"></div>
+</aside>
+
+<!-- RIGHT ACCOUNT & SETTINGS DRAWER -->
+<aside class="drawer right" id="rightDrawer">
+  <div class="drawer-head">
+    <div>
+      <strong style="font-size:15px;">Account & Settings</strong>
+      <small style="display:block;color:var(--cyan);font-size:10.5px;">v7.0 • New Year 2027</small>
+    </div>
+    <button class="chip-btn" onclick="closeDrawers()">✕</button>
+  </div>
+
+  <div class="profile-strip">
+    <div>
+      <strong id="rdUserName">Guest User</strong>
+      <small id="rdUserMeta" style="display:block;color:var(--muted);font-size:10.5px;">Not logged in</small>
+    </div>
+    <span class="pill purple" id="rdUserTier">STANDARD</span>
+  </div>
+
+  <div id="editProfileWrap" style="display:none;" class="info-box">
+    <label>Update Office / College</label>
+    <input type="text" id="editOrgInput" placeholder="Office or College" />
+    <label>Update 10-Digit Emergency SOS</label>
+    <input type="tel" id="editSosInput" maxlength="10" placeholder="Emergency Mobile" />
+    <button class="btn btn-green" style="margin-bottom:0;padding:8px;" onclick="saveEditedProfile()">Save Changes</button>
+  </div>
+
+  <button class="drawer-item" onclick="toggleThemeMode()">
+    <div>🌓 Display Mode<small id="themeModeLabel">Dark Mode (Aurora)</small></div>
+    <span style="color:var(--cyan);">Toggle</span>
+  </button>
+  <button class="drawer-item" onclick="toggleLang()">
+    <div>🌐 App Language<small>English / தமிழ்</small></div>
+    <span style="color:var(--cyan);">Switch</span>
+  </button>
+  <button class="drawer-item" onclick="document.getElementById('editProfileWrap').style.display='block'">
+    <div>✏️ Edit Profile<small>Update SOS contact or Office</small></div>
+    <span>›</span>
+  </button>
+  <button class="drawer-item" onclick="window.open('https://api.whatsapp.com/send?phone=917812830820&text=Hi%20Smart%20Ride%20Support','_blank')">
+    <div>💬 WhatsApp Support<small>+91 78128 30820</small></div>
+    <span style="color:#10b981;">Open</span>
+  </button>
+  <button class="drawer-item" onclick="window.location.href='tel:112'">
+    <div>📞 Emergency 112<small>Instant SOS helpline</small></div>
+    <span style="color:#ef4444;">Call</span>
+  </button>
+  <button class="btn btn-danger" style="margin-top:10px;" onclick="closeDrawers(); logoutUser();">🚪 Logout</button>
+</aside>
+
+<!-- MAIN CONTAINER -->
 <div class="container">
 
   <!-- ==================== LOGIN VIEW ==================== -->
@@ -376,9 +438,9 @@
     <div class="ny-banner">
       <div>
         <strong>🎉 New Year 2027 Pilot Launch</strong>
-        <small>Lock your fixed zero-surge AC cab seat for January 2027</small>
+        <small>Lock your zero-surge AC cab pod for January 2027</small>
       </div>
-      <span class="ny-badge">BATCH 1 OPEN</span>
+      <span class="ny-badge">BATCH 1</span>
     </div>
 
     <div class="card">
@@ -400,7 +462,7 @@
         </div>
         <div class="row-2">
           <div><label>Office / College *</label><input type="text" id="inRiderOrg" placeholder="e.g. Zoho / Anna Univ" /></div>
-          <div><label>Emergency SOS (10-digit) *</label><input type="tel" id="inRiderSos" maxlength="10" placeholder="Family Mobile" /></div>
+          <div><label>Emergency SOS *</label><input type="tel" id="inRiderSos" maxlength="10" placeholder="10-digit Family No." /></div>
         </div>
         <div class="toggle-row">
           <div><span>👩 All-Women Verified Cab Only</span><small>Match strictly with verified female commuters</small></div>
@@ -424,16 +486,13 @@
       </div>
     </div>
 
-    <!-- DYNAMIC ROLE-SPECIFIC 4-BOX CARD -->
     <div class="card">
       <div class="card-title">
         <span id="roleInfoTitle">Why Smart Ride Chennai?</span>
-        <span class="pill gold" id="roleInfoBadge">v6.1 Live</span>
+        <span class="pill gold" id="roleInfoBadge">Commuter</span>
       </div>
       <div class="feature-grid" id="roleInfoGrid"></div>
-      <div class="info-box" style="margin-bottom:0;" id="roleInfoFooter">
-        <strong>Active Pilot Corridors:</strong> OMR Siruseri ⇄ Taramani • Red Hills ⇄ Ambattur ⇄ Koyambedu ⇄ Taramani • GST Zoho ⇄ Tambaram ⇄ Guindy ⇄ Parrys • Porur DLF • ECR • Anna Nagar.
-      </div>
+      <div class="info-box" style="margin-bottom:0;" id="roleInfoFooter"></div>
     </div>
 
     <div class="home-footer">
@@ -442,7 +501,7 @@
     </div>
   </div>
 
-  <!-- ==================== RIDER APP VIEW ==================== -->
+  <!-- ==================== RIDER VIEW ==================== -->
   <div id="riderView" class="view">
     <div class="profile-strip">
       <div>
@@ -452,7 +511,7 @@
       <span class="pill" id="dispWomenBadge">Active</span>
     </div>
 
-    <div class="card">
+    <div class="card" id="riderBookingCard">
       <div class="card-title">
         <span id="corridorHeading">1. Select Corridor & Shift</span>
         <select id="citySelect" style="width:auto;padding:4px 8px;margin:0;font-size:11px;" onchange="switchCity()">
@@ -460,11 +519,17 @@
           <option value="Bengaluru">📍 Bengaluru</option>
           <option value="Hyderabad">📍 Hyderabad</option>
           <option value="Pune">📍 Pune</option>
-          <option value="Delhi NCR">📍 Delhi NCR</option>
-          <option value="Kolkata">📍 Kolkata</option>
         </select>
       </div>
       <select id="corridorSelect" onchange="updateFare()"></select>
+
+      <div class="pod-bar-wrap">
+        <div class="pod-bar-top">
+          <span>🔥 OMR 9:00 AM Pilot Pod</span>
+          <span style="color:#10b981;" id="podFillText">3 / 4 Seats Filled</span>
+        </div>
+        <div class="pod-rail"><div class="pod-fill" id="podFillBar"></div></div>
+      </div>
 
       <div class="row-2">
         <div>
@@ -485,33 +550,31 @@
         </div>
       </div>
 
-      <!-- MEMBERSHIP TIER -->
-      <label>Select Ride Tier (Comfort Cap)</label>
+      <label>Select Ride Tier (Zero-Loss Pricing)</label>
       <div class="tier-pills">
-        <button type="button" class="tier-pill" id="tierStandard" onclick="selectTier('standard')">Standard<br/><small>Base</small></button>
-        <button type="button" class="tier-pill active" id="tierPrime" onclick="selectTier('prime')">Prime<br/><small>3-of-4 Cap</small></button>
-        <button type="button" class="tier-pill" id="tierUltra" onclick="selectTier('ultra')">Ultra Prime<br/><small>Priority +₹20</small></button>
+        <button type="button" class="tier-pill" id="tierStandard" onclick="selectTier('standard')">Standard<br/><small>Auto Seat</small></button>
+        <button type="button" class="tier-pill active" id="tierPrime" onclick="selectTier('prime')">Prime<br/><small>+₹199/mo</small></button>
+        <button type="button" class="tier-pill" id="tierUltra" onclick="selectTier('ultra')">Ultra Prime<br/><small>Comfort Gap</small></button>
       </div>
 
       <label>Choose Dedicated AC Cab Pod</label>
       <div class="cab-grid">
         <button class="cab-option selected" id="opt4" onclick="selectCab(4)">
           <strong>4-Seater AC Sedan</strong>
-          <small>Max 3 Bookable (Comfort)</small>
+          <small id="cab4Sub">Dzire / Etios • 4 Riders</small>
         </button>
         <button class="cab-option" id="opt7" onclick="selectCab(7)">
           <strong>7-Seater AC SUV</strong>
-          <small>Max 5 Bookable (Comfort)</small>
+          <small id="cab7Sub">Ertiga / Innova • 6 Riders</small>
         </button>
       </div>
 
-      <!-- INTERACTIVE CABIN SEAT MAP -->
-      <label>Tap Your Preferred Seat (<span id="selectedSeatLabel" style="color:var(--cyan);">Rear Left Window</span>)</label>
+      <label id="seatMapHeading">Tap Your Preferred Seat (<span id="selectedSeatLabel" style="color:var(--cyan);">Rear Left Window</span>)</label>
       <div class="cabin-wrap">
         <div class="cabin-legend">
           <span>🟦 Selected</span>
           <span>⬜ Open</span>
-          <span>⬛ Comfort Gap</span>
+          <span>⬛ Locked / Gap</span>
         </div>
         <div class="cabin-grid" id="cabinSeatGrid"></div>
       </div>
@@ -519,36 +582,22 @@
       <div class="price-box">
         <div class="price-main">
           <div>
-            <small style="color:var(--muted);font-size:11px;" id="tierFareLabel">Prime Comfort Fixed Fare</small>
+            <small style="color:var(--muted);font-size:11px;" id="tierFareLabel">Prime Seat-Pick Fare (+₹199/mo sub)</small>
             <h2 id="perRideFare">₹125 <span style="font-size:12px;color:var(--text);">/ ride</span></h2>
           </div>
           <span class="pill gold" id="distBadge">22 km • 52m</span>
         </div>
         <div class="price-sub">
           <div>5-Day Trial: <strong id="trialFare" style="color:var(--cyan);">₹1,250</strong></div>
-          <div>22-Day Pass: <strong id="monthFare" style="color:#10b981;">₹5,500</strong></div>
+          <div>22-Day Pass: <strong id="monthFare" style="color:#10b981;">₹5,699</strong></div>
         </div>
       </div>
 
       <div class="impact-card">
         <div class="impact-grid">
-          <div class="impact-cell">
-            <strong id="savingsAmount">~₹7,425</strong>
-            <small>Est. monthly savings vs. solo cabs</small>
-          </div>
-          <div class="impact-cell">
-            <strong id="co2Amount">~118 kg</strong>
-            <small>Est. CO₂ saved per month</small>
-          </div>
+          <div class="impact-cell"><strong id="savingsAmount">~₹7,425</strong><small>Est. monthly savings</small></div>
+          <div class="impact-cell"><strong id="co2Amount">~116 kg</strong><small>Est. CO₂ saved/month</small></div>
         </div>
-      </div>
-
-      <div class="ref-box">
-        <div>
-          <strong>Invite a Colleague • SR-CHENN27</strong>
-          <small>Fill your comfort pod faster on WhatsApp</small>
-        </div>
-        <button class="chip-btn" style="background:rgba(16,185,129,0.22);border-color:#10b981;color:#10b981;" onclick="shareReferralWhatsApp()">📲 Share</button>
       </div>
 
       <button class="btn btn-primary" onclick="confirmRiderBooking()">✅ Lock Seat & Generate Boarding Pass</button>
@@ -557,10 +606,7 @@
     </div>
 
     <div class="boarding-pass" id="digitalBoardingPass">
-      <div class="card-title" style="margin-bottom:4px;">
-        <span>🎫 Digital Boarding Pass</span>
-        <span class="pill" id="bpStatusPill">CONFIRMED</span>
-      </div>
+      <div class="card-title" style="margin-bottom:4px;"><span>🎫 Digital Boarding Pass</span><span class="pill" id="bpStatusPill">CONFIRMED</span></div>
       <div class="bp-grid">
         <div class="bp-cell"><small>COMMUTER</small><strong id="bpName">—</strong></div>
         <div class="bp-cell"><small>BOARDING PIN</small><strong style="color:#fbbf24;font-size:15px;">4829</strong></div>
@@ -570,13 +616,10 @@
     </div>
 
     <div class="card" id="upiPaymentCard" style="display:none;border-color:rgba(139,92,246,0.6);">
-      <div class="card-title">
-        <span>💳 Instant UPI Pass Payment</span>
-        <span class="pill purple" id="upiStatusPill">ZERO FEE UPI</span>
-      </div>
+      <div class="card-title"><span>💳 Instant UPI Pass Payment</span><span class="pill purple" id="upiStatusPill">ZERO FEE UPI</span></div>
       <div class="plan-pills">
         <button class="plan-pill active" id="planTrialBtn" onclick="selectPayPlan('trial')">5-Day Trial<br/><span id="upiTrialAmt" style="color:var(--cyan);">₹1,250</span></button>
-        <button class="plan-pill" id="planMonthBtn" onclick="selectPayPlan('month')">22-Day Pass<br/><span id="upiMonthAmt" style="color:#10b981;">₹5,500</span></button>
+        <button class="plan-pill" id="planMonthBtn" onclick="selectPayPlan('month')">22-Day Pass<br/><span id="upiMonthAmt" style="color:#10b981;">₹5,699</span></button>
       </div>
       <div class="upi-box">
         <div class="qr-frame"><img id="upiQrImg" src="" alt="Smart Ride UPI QR" /></div>
@@ -585,14 +628,11 @@
       </div>
       <label>Enter 12-Digit UPI UTR / Reference Number *</label>
       <input type="text" id="upiUtrInput" placeholder="e.g. 434819204812" />
-      <button class="btn btn-green" style="margin-bottom:0;" onclick="submitUpiPayment()">✓ Submit UTR & Activate Pass</button>
+      <button class="btn btn-green" id="submitUtrBtn" style="margin-bottom:0;" onclick="submitUpiPayment()">✓ Submit UTR & Activate Pass</button>
     </div>
 
     <div class="card" id="riderGpsCard" style="display:none;border-color:rgba(56,189,248,0.55);">
-      <div class="card-title">
-        <span><span class="live-dot"></span>Live Cab GPS & Pod Radar</span>
-        <span class="pill cyan" id="riderGpsEta">ETA: 8 mins</span>
-      </div>
+      <div class="card-title"><span><span class="live-dot"></span>Live Cab GPS & Pod Radar</span><span class="pill cyan">ETA: 8 mins</span></div>
       <div class="gps-box">
         <div class="gps-header">
           <span style="font-size:11px;font-weight:700;color:var(--cyan);" id="rGpsOrigin">Origin</span>
@@ -605,32 +645,33 @@
         <div class="gps-telemetry">
           <div><small style="color:var(--muted);">Zone</small><strong id="rGpsCurrentLoc">Navalur</strong></div>
           <div><small style="color:var(--muted);">Next Stop</small><strong id="rGpsNextStop">Sholinganallur</strong></div>
-          <div><small style="color:var(--muted);">Pod</small><strong id="rGpsSpeed">2/3 Onboard</strong></div>
+          <div><small style="color:var(--muted);">Wait Limit</small><strong>2 Min Max</strong></div>
         </div>
       </div>
       <div class="row-2" style="margin-bottom:8px;">
-        <button class="btn btn-outline" style="margin:0;font-size:12px;" onclick="showToast('🏃 Ping sent: Walking to gate!')">🏃 At Gate (60s)</button>
+        <button class="btn btn-outline" style="margin:0;font-size:12px;" onclick="showToast('🏃 Reaching hub in 60s ping sent!')">🏃 Reaching in 60s</button>
         <button class="btn btn-outline" style="margin:0;font-size:12px;" onclick="advanceGpsDemo('rider')">📡 Simulate Move</button>
       </div>
       <button class="btn btn-primary" style="margin:0;" onclick="openGoogleMapsRoute()">🗺️ Open Google Maps</button>
     </div>
 
-    <div class="card">
-      <div class="card-title"><span>2. 44-Token Pass Wallet & Safety</span><span class="pill" id="passStatus">44 TOKENS</span></div>
+    <div class="card" id="walletCard">
+      <div class="card-title"><span>2. 44-Token Pass Wallet & Safety</span><span class="pill" id="passStatus">ACTIVE</span></div>
+      <div class="info-box" style="font-size:10.5px;">Strict Rules: <strong>2-min hub wait</strong> • Pause before <strong>8:00 PM</strong> night prior • 44 tokens expire monthly (no carry-forward).</div>
       <div class="stats-row">
         <div class="stat"><strong>4829</strong><span>Boarding PIN</span></div>
-        <div class="stat"><strong>TN 09 CD 4821</strong><span>Fixed Cab</span></div>
+        <div class="stat"><strong>TN09CD4821</strong><span>Fixed Cab</span></div>
         <div class="stat"><strong id="validTokens">44 / 44</strong><span>Tokens</span></div>
       </div>
       <div class="row-2" style="margin-bottom:8px;">
-        <button class="btn btn-outline" style="margin:0;" onclick="pauseRide()">⏸ Pause Tomorrow</button>
+        <button class="btn btn-outline" id="pauseResumeBtn" style="margin:0;" onclick="togglePauseRide()">⏸ Pause Tomorrow</button>
         <button class="btn btn-danger" style="margin:0;" onclick="triggerLiveSos()">🚨 Live GPS SOS</button>
       </div>
       <button class="btn btn-outline" style="margin:0;font-size:11.5px;" onclick="window.location.href='tel:112'">📞 Emergency Call 112</button>
     </div>
   </div>
 
-  <!-- ==================== DRIVER APP VIEW ==================== -->
+  <!-- ==================== DRIVER VIEW ==================== -->
   <div id="driverView" class="view">
     <div class="profile-strip">
       <div>
@@ -657,8 +698,13 @@
     </div>
 
     <div id="driverActiveConsole" style="display:none;">
+      <div class="ny-banner" style="margin-bottom:12px;">
+        <div><strong>🔥 T-45 Streak: 5/5 On-Time</strong><small>Ola/Uber free window: 10:30 AM – 4:45 PM</small></div>
+        <span class="ny-badge">BONUS SAFE</span>
+      </div>
+
       <div class="card" style="border-color:rgba(16,185,129,0.45);">
-        <div class="card-title"><span><span class="live-dot"></span>Ops-Assigned Route & GPS</span><span class="pill" id="driverTripState">READY</span></div>
+        <div class="card-title"><span><span class="live-dot"></span>Ops-Assigned Route & GPS</span><span class="pill">READY</span></div>
         <div class="info-box"><strong id="dAssignedRouteName" style="color:var(--text);">3. OMR Expressway (22 km)</strong></div>
         <div class="gps-box">
           <div class="gps-header">
@@ -672,21 +718,22 @@
           <div class="gps-telemetry">
             <div><small style="color:var(--muted);">Zone</small><strong id="dGpsCurrentLoc">Siruseri</strong></div>
             <div><small style="color:var(--muted);">Next Stop</small><strong id="dGpsNextStop">Navalur</strong></div>
-            <div><small style="color:var(--muted);">Onboard</small><strong id="dRidersBoarded">0 / 3</strong></div>
+            <div><small style="color:var(--muted);">Onboard</small><strong id="dRidersBoarded">0 / 4</strong></div>
           </div>
         </div>
-        <div class="row-2">
-          <button class="btn btn-green" style="margin:0;" onclick="startOrAdvanceDriverTrip()">▶ Advance Trip</button>
+        <div class="row-2" style="margin-bottom:8px;">
+          <button class="btn btn-green" style="margin:0;" onclick="advanceGpsDemo('driver')">▶ Advance Trip</button>
           <button class="btn btn-primary" style="margin:0;" onclick="openGoogleMapsRoute()">🗺️ Google Maps</button>
         </div>
+        <button class="btn btn-danger" style="margin:0;" onclick="window.open('https://api.whatsapp.com/send?phone=917812830820&text=URGENT%20Breakdown/Delay%20Alert%20from%20Driver','_blank')">⚠️ Report Breakdown to Ops</button>
       </div>
 
       <div class="card">
         <div class="card-title"><span>Monthly Payout & PIN Check</span><span class="pill gold">Bi-Weekly</span></div>
         <div class="stats-row">
-          <div class="stat"><strong id="driverBase">₹15,000</strong><span>Base (Active Pod)</span></div>
-          <div class="stat"><strong id="driverExtra">+₹2,772</strong><span>Extra Km</span></div>
-          <div class="stat"><strong id="driverBonus" style="color:#f59e0b;">₹1,500</strong><span>T-45 Bonus</span></div>
+          <div class="stat"><strong>₹15,000</strong><span>Base Retainer</span></div>
+          <div class="stat"><strong>+₹2,772</strong><span>Extra Km</span></div>
+          <div class="stat"><strong style="color:#f59e0b;">₹1,500</strong><span>T-45 Bonus</span></div>
         </div>
         <div class="timer-box">
           <strong id="waitTimer">02:00</strong>
@@ -700,15 +747,24 @@
     </div>
   </div>
 
-  <!-- ==================== OPS OWNER VIEW ==================== -->
+  <!-- ==================== OPS VIEW ==================== -->
   <div id="opsView" class="view">
     <div class="profile-strip">
-      <div><strong style="font-size:14px;display:block;">Owner Control Tower</strong><small style="color:var(--cyan);font-size:11px;">Cloud + Local Leads Registry</small></div>
-      <span class="pill" id="opsHealth">ACTIVE</span>
+      <div><strong style="font-size:14px;display:block;">Owner Control Tower</strong><small style="color:var(--cyan);font-size:11px;">Cloud Leads & Pod Profitability</small></div>
+      <span class="pill">ACTIVE</span>
     </div>
 
     <div class="card">
-      <div class="card-title"><span>1. Registered Commuters & Bookings</span><span class="pill cyan" id="leadsCountPill">0 Leads</span></div>
+      <div class="card-title"><span>Pod Profitability Meter</span><span class="pill gold">Batch #1</span></div>
+      <div class="stats-row">
+        <div class="stat"><strong style="color:#ef4444;">1–2 Riders</strong><span>🔴 Hold Cab</span></div>
+        <div class="stat"><strong style="color:#f59e0b;">3 Std</strong><span>🟡 Break-Even</span></div>
+        <div class="stat"><strong style="color:#10b981;">4 Std / 3 UP</strong><span>🟢 Profitable</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>1. Bookings & Leads</span><span class="pill cyan" id="leadsCountPill">0 Leads</span></div>
       <div id="opsLeadsList" class="info-box">Loading leads...</div>
       <div class="row-2">
         <button class="btn btn-outline" style="margin:0;" onclick="loadCloudLeadsForOps()">🔄 Refresh Cloud</button>
@@ -721,57 +777,29 @@
       <select id="opsAssignRouteSelect" onchange="opsReassignDriverRoute()"></select>
       <div class="row-2">
         <button class="btn btn-gold" style="margin:0;" onclick="showToast('🔄 Standby Float Cab Dispatched!')">🔄 Standby Cab</button>
-        <button class="btn btn-primary" style="margin:0;" onclick="showToast('📢 Alert broadcast to all active commuters!')">📢 Broadcast</button>
+        <button class="btn btn-primary" style="margin:0;" onclick="showToast('📢 Alert broadcast to commuters!')">📢 Broadcast</button>
       </div>
     </div>
   </div>
-
 </div>
 
-<!-- SETTINGS & PROFILE MODAL -->
-<div class="modal-backdrop" id="settingsModal" onclick="if(event.target.id==='settingsModal') this.classList.remove('open')">
-  <div class="modal-sheet" onclick="event.stopPropagation()">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <div><h3 style="font-size:17px;font-weight:900;">Settings & Profile</h3><span style="font-size:11px;color:var(--cyan);">Smart Ride v6.1 • Chennai</span></div>
-      <button class="chip-btn" onclick="document.getElementById('settingsModal').classList.remove('open')">✕ Close</button>
+<!-- FLOATING AI ROBO CHATBOT -->
+<button class="ai-fab" onclick="toggleAiChat()" aria-label="Smart Ride AI">🤖</button>
+<div class="ai-panel" id="aiPanel">
+  <div class="ai-head">
+    <div>
+      <strong style="font-size:13.5px;display:block;">🤖 Smart Ride AI Assistant</strong>
+      <small id="aiRoleMode" style="font-size:10px;color:var(--cyan);">Guest Mode • English & தமிழ்</small>
     </div>
-
-    <div class="profile-strip">
-      <div>
-        <strong id="modalUserName">Guest User</strong>
-        <small id="modalUserMeta" style="display:block;color:var(--muted);font-size:10.5px;">Not logged in</small>
-      </div>
-      <span class="pill purple" id="modalUserTier">STANDARD</span>
-    </div>
-
-    <div class="setting-row">
-      <div>
-        <strong>🌓 Display Mode</strong>
-        <small id="themeModeLabel">Dark Mode (Aurora) active</small>
-      </div>
-      <button class="chip-btn" onclick="toggleThemeMode()" id="themeToggleBtn">Switch to Light</button>
-    </div>
-
-    <div class="setting-row">
-      <div>
-        <strong>🌐 App Language</strong>
-        <small>Toggle between English & தமிழ்</small>
-      </div>
-      <button class="chip-btn" onclick="toggleLang()">Switch</button>
-    </div>
-
-    <div class="setting-row">
-      <div>
-        <strong>🛠️ App Updates & Queries</strong>
-        <small>v6.1 • Contact support on WhatsApp</small>
-      </div>
-      <button class="chip-btn" style="background:rgba(16,185,129,0.2);color:#10b981;border-color:#10b981;" onclick="window.open('https://api.whatsapp.com/send?phone=917812830820&text=Hi%20Smart%20Ride%20Support%20(v6.1)','_blank')">WhatsApp</button>
-    </div>
-
-    <div class="row-2" style="margin-top:8px;">
-      <button class="btn btn-primary" style="margin:0;" onclick="window.location.href='mailto:support@smartridechennai.in'">✉️ Email Support</button>
-      <button class="btn btn-danger" style="margin:0;" onclick="document.getElementById('settingsModal').classList.remove('open'); logoutUser();">🚪 Logout</button>
-    </div>
+    <button class="chip-btn" onclick="toggleAiChat()">✕</button>
+  </div>
+  <div class="ai-msgs" id="aiMsgs">
+    <div class="msg bot">Hi! I'm your Smart Ride AI Robo. Ask me about Chennai fares, Prime/Ultra Prime tiers, pause cutoff, 2-min hub wait, driver payouts, or live SOS!</div>
+  </div>
+  <div class="ai-chips" id="aiChips"></div>
+  <div class="ai-input-row">
+    <input type="text" id="aiInput" placeholder="Ask anything about Smart Ride..." onkeydown="if(event.key==='Enter') sendAiMsg()" />
+    <button class="btn btn-primary" onclick="sendAiMsg()">Send</button>
   </div>
 </div>
 
@@ -789,115 +817,6 @@
   const hasSupabaseConfig = SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.includes("YOUR_EXACT_") && window.supabase;
   const sb = hasSupabaseConfig ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-  // ROLE-SPECIFIC 4-BOX LOGIN CARDS
-  const roleInfoContent = {
-    rider: {
-      title: "Why Smart Ride Chennai?",
-      badge: "Commuter",
-      boxes: [
-        { h: "❄️ Comfort Seat Caps", p: "4-seater sedans cap at 3 riders & 7-seater SUVs cap at 5 riders." },
-        { h: "🎟️ 44-Token Pass", p: "Pause before 8 PM on sick or govt leaves—tokens stay safe." },
-        { h: "🌱 Cut CO₂ & Costs", p: "Save roughly 50–55% vs. solo cabs and shrink commute emissions." },
-        { h: "🚨 1-Tap GPS SOS", p: "Instantly share your live Maps link with your family SOS contact." }
-      ],
-      footer: "<strong>Active Pilot Corridors:</strong> OMR Siruseri ⇄ Taramani • Red Hills ⇄ Ambattur ⇄ Koyambedu ⇄ Taramani • GST Zoho ⇄ Tambaram ⇄ Guindy ⇄ Parrys • Porur DLF • ECR • Anna Nagar."
-    },
-    driver: {
-      title: "Driver Partner Benefits",
-      badge: "Partner",
-      boxes: [
-        { h: "💰 ₹15,000 Base Retainer", p: "Paid bi-weekly for active 4-rider pods (up to 30 km/day round trip)." },
-        { h: "📏 ₹9/km Extra Pay", p: "Transparent extra-distance payout for longer IT corridor routes." },
-        { h: "⏱️ ₹1,500 T-45 Bonus", p: "Monthly punctuality bonus for reaching hubs 45 mins early." },
-        { h: "🕒 Free Off-Peak Window", p: "Keep 100% of Ola/Uber earnings from 10:30 AM to 4:45 PM." }
-      ],
-      footer: "<strong>KYC Required Once:</strong> Yellow-board RC, TN Driver Badge/DL, commercial insurance & fitness certificate. Support: 7812830820."
-    },
-    ops: {
-      title: "Control Tower Overview",
-      badge: "Admin",
-      boxes: [
-        { h: "☁️ Supabase Cloud Sync", p: "View real-time rider signups, bookings, and UPI UTR numbers." },
-        { h: "🗺️ 10 Chennai Corridors", p: "Assign and reassign driver pods across all active IT & govt routes." },
-        { h: "📥 CSV Data Export", p: "Download leads anytime for weekly backups & payout tracking." },
-        { h: "🔄 Standby Float Cab", p: "Dispatch backup cabs and broadcast corridor alerts quickly." }
-      ],
-      footer: "<strong>Security Note:</strong> Owner access is restricted by private PIN. Change OPS_ADMIN_PIN in index.html before public release."
-    }
-  };
-
-  function renderRoleInfoCard(role) {
-    const cfg = roleInfoContent[role] || roleInfoContent.rider;
-    document.getElementById("roleInfoTitle").textContent = cfg.title;
-    document.getElementById("roleInfoBadge").textContent = cfg.badge;
-    document.getElementById("roleInfoGrid").innerHTML = cfg.boxes
-      .map(b => `<div class="f-box"><strong>${b.h}</strong>${b.p}</div>`).join("");
-    document.getElementById("roleInfoFooter").innerHTML = cfg.footer;
-  }
-
-  async function syncUserToCloud(userObj) {
-    if (!sb) return;
-    try {
-      const { error } = await sb.from("smart_ride_users").insert([{
-        role: userObj.role,
-        full_name: userObj.name,
-        phone: userObj.phone,
-        org_or_vehicle: userObj.role === "driver"
-          ? `${userObj.plate || ""} | ${userObj.model || ""} | DL: ${userObj.dl || ""}`
-          : (userObj.org || ""),
-        emergency_sos: userObj.sos || null,
-        women_only: Boolean(userObj.women),
-        corridor: cityCorridors[currentCity]?.[driverAssignedIdx]?.name || null,
-        shift_window: document.getElementById("shiftSelect")?.value || null,
-        tokens_left: userObj.role === "rider" ? 44 : 0,
-        pass_status: "ACTIVE"
-      }]);
-      if (error) console.error("Supabase user sync error:", error.message);
-    } catch (err) { console.error("Network error syncing user:", err); }
-  }
-
-  async function syncBookingToCloud(bookingObj) {
-    if (!sb) return;
-    try {
-      const { error } = await sb.from("smart_ride_bookings").insert([{
-        rider_name: bookingObj.rider_name,
-        phone: bookingObj.phone,
-        city: bookingObj.city || currentCity,
-        corridor: bookingObj.corridor,
-        shift_window: bookingObj.shift_window,
-        trip_type: bookingObj.trip_type,
-        cab_type: bookingObj.cab_type,
-        amount_paid: bookingObj.amount_paid || 0,
-        utr_number: bookingObj.utr_number || null,
-        status: bookingObj.status || "PENDING_VERIFICATION"
-      }]);
-      if (error) console.error("Supabase booking sync error:", error.message);
-    } catch (err) { console.error("Network error syncing booking:", err); }
-  }
-
-  async function loadCloudLeadsForOps() {
-    if (!sb) { renderOpsLeads(); return; }
-    const listEl = document.getElementById("opsLeadsList");
-    const pillEl = document.getElementById("leadsCountPill");
-    try {
-      const { data, error } = await sb
-        .from("smart_ride_bookings")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(100);
-      if (error || !data) { renderOpsLeads(); return; }
-      pillEl.textContent = `${data.length} Cloud Leads`;
-      listEl.innerHTML = data.length
-        ? data.map(b => `
-            <div style="border-bottom:1px solid rgba(148,163,184,0.2);padding:7px 0;">
-              <strong>${b.rider_name}</strong> (${b.phone}) — <span style="color:#10b981;">${b.status}</span><br/>
-              <small>${b.corridor} • ${b.cab_type || ""} • ₹${b.amount_paid || 0}${b.utr_number ? " • UTR: " + b.utr_number : ""}</small>
-            </div>
-          `).join("")
-        : "No bookings in cloud database yet.";
-    } catch { renderOpsLeads(); }
-  }
-
   const cityCorridors = {
     "Chennai": [
       { name: "1. GST Spine: Zoho Estancia → Tambaram → Guindy → Parrys (34 km)", km: 34, mins: 80, start: "Zoho Estancia Chennai", end: "Parrys Corner Chennai", stops: ["Zoho", "Guduvanchery", "Tambaram", "Guindy", "Parrys"] },
@@ -913,86 +832,389 @@
     ],
     "Bengaluru": [{ name: "1. ORR IT Spine: Hebbal → Marathahalli → Bellandur (26 km)", km: 26, mins: 75, start: "Hebbal Bengaluru", end: "Bellandur Bengaluru", stops: ["Hebbal", "Manyata", "KR Puram", "Marathahalli", "Bellandur"] }],
     "Hyderabad": [{ name: "1. Cyberabad Spine: Miyapur → HITEC City → Gachibowli (21 km)", km: 21, mins: 52, start: "Miyapur Hyderabad", end: "Gachibowli Hyderabad", stops: ["Miyapur", "JNTU", "Kukatpally", "HITEC City", "Gachibowli"] }],
-    "Pune": [{ name: "1. Hinjewadi Express: Hadapsar → Wakad → Hinjewadi (31 km)", km: 31, mins: 74, start: "Hadapsar Pune", end: "Hinjewadi Pune", stops: ["Hadapsar", "Pune Stn", "Shivajinagar", "Wakad", "Hinjewadi"] }],
-    "Delhi NCR": [{ name: "1. Noida–Gurugram Express: Noida Sec 62 → Cyber City (36 km)", km: 36, mins: 82, start: "Noida Sector 62", end: "Cyber City Gurugram", stops: ["Noida 62", "Botanical", "Ashram", "AIIMS", "Cyber City"] }],
-    "Kolkata": [{ name: "1. Salt Lake IT Spine: Behala → Sector V → New Town (24 km)", km: 24, mins: 60, start: "Behala Kolkata", end: "New Town Kolkata", stops: ["Behala", "Park St", "Ultadanga", "Sector V", "New Town"] }]
+    "Pune": [{ name: "1. Hinjewadi Express: Hadapsar → Wakad → Hinjewadi (31 km)", km: 31, mins: 74, start: "Hadapsar Pune", end: "Hinjewadi Pune", stops: ["Hadapsar", "Pune Stn", "Shivajinagar", "Wakad", "Hinjewadi"] }]
   };
 
   let currentCity = "Chennai";
   let selectedSeats = 4;
-  let selectedTier = "prime"; // 'standard', 'prime', 'ultra'
+  let selectedTier = "prime";
   let selectedSeatName = "Rear Left Window";
   let selectedPayPlanType = "trial";
   let currentPerRideFare = 125;
+  let currentSubFee = 199;
+  let isPaused = false;
   let boardedCount = 0;
   let driverAssignedIdx = 2;
   let gpsStep = 1;
   let timerInterval = null;
   let currentUser = null;
   let isTamil = false;
+  let lastSavedUtr = "";
 
-  // REAL 1-TAP GPS SOS
-  function triggerLiveSos() {
-    const sosPhone = (currentUser?.sos || "7812830820").replace(/\D/g, '');
-    const targetPhone = sosPhone.length === 10 ? `91${sosPhone}` : OPS_WHATSAPP_NUMBER;
-    const riderName = currentUser?.name || "Smart Ride Commuter";
-    const route = cityCorridors[currentCity]?.[parseInt(document.getElementById("corridorSelect")?.value || 0, 10)]?.name || "Chennai Corridor";
-
-    showToast("📍 Fetching live GPS coordinates for SOS...");
-
-    const openSosWhatsApp = (mapsLink) => {
-      const msg = `🚨 *EMERGENCY SOS — SMART RIDE*%0A• Commuter: ${riderName}%0A• Cab Plate: TN 09 CD 4821%0A• Route: ${route}%0A• Live Location: ${mapsLink}%0APlease check on me immediately.`;
-      window.open(`https://api.whatsapp.com/send?phone=${targetPhone}&text=${msg}`, '_blank');
-    };
-
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const lat = pos.coords.latitude.toFixed(6);
-          const lng = pos.coords.longitude.toFixed(6);
-          openSosWhatsApp(`https://maps.google.com/?q=${lat},${lng}`);
-        },
-        () => {
-          openSosWhatsApp("GPS permission denied — please call rider immediately.");
-        },
-        { enableHighAccuracy: true, timeout: 6000 }
-      );
+  // LEFT & RIGHT DRAWERS
+  function openDrawer(side) {
+    closeDrawers();
+    renderLeftNav();
+    updateRightDrawerProfile();
+    document.getElementById('drawerBackdrop').classList.add('open');
+    document.getElementById(side === 'left' ? 'leftDrawer' : 'rightDrawer').classList.add('open');
+  }
+  function closeDrawers() {
+    document.getElementById('drawerBackdrop').classList.remove('open');
+    document.getElementById('leftDrawer').classList.remove('open');
+    document.getElementById('rightDrawer').classList.remove('open');
+  }
+  function renderLeftNav() {
+    const role = currentUser?.role || 'guest';
+    document.getElementById('leftRoleLabel').textContent = role.toUpperCase() + ' MODE';
+    const el = document.getElementById('leftNavItems');
+    if (role === 'rider') {
+      el.innerHTML = `
+        <button class="drawer-item" onclick="closeDrawers();scrollToId('riderBookingCard')"><div>🚘 Book & Tiers<small>Standard / Prime / Ultra</small></div><span>›</span></button>
+        <button class="drawer-item" onclick="closeDrawers();openUpiPaymentSection();scrollToId('upiPaymentCard')"><div>💳 UPI Pass Payment<small>7812830820@ybl</small></div><span>›</span></button>
+        <button class="drawer-item" onclick="closeDrawers();scrollToId('walletCard')"><div>🎟️ 44-Token Wallet<small>Pause / Resume / SOS</small></div><span>›</span></button>
+        <button class="drawer-item" onclick="closeDrawers();shareReferralWhatsApp()"><div>🎁 Refer Colleague<small>Code: SR-CHENN27</small></div><span>›</span></button>
+        <button class="drawer-item" onclick="closeDrawers();toggleAiChat()"><div>🤖 Ask AI Robo<small>Instant help in EN / தமிழ்</small></div><span>›</span></button>
+      `;
+    } else if (role === 'driver') {
+      el.innerHTML = `
+        <button class="drawer-item" onclick="closeDrawers()"><div>🚖 Assigned Route<small>Live GPS & Hub Timer</small></div><span>›</span></button>
+        <button class="drawer-item" onclick="closeDrawers();window.open('https://api.whatsapp.com/send?phone=917812830820&text=Driver%20Support','_blank')"><div>💬 Ops Support<small>7812830820</small></div><span>›</span></button>
+        <button class="drawer-item" onclick="closeDrawers();toggleAiChat()"><div>🤖 Driver AI Help<small>Payout & T-45 rules</small></div><span>›</span></button>
+      `;
+    } else if (role === 'ops') {
+      el.innerHTML = `
+        <button class="drawer-item" onclick="closeDrawers();loadCloudLeadsForOps()"><div>☁️ Refresh Cloud<small>Supabase sync</small></div><span>›</span></button>
+        <button class="drawer-item" onclick="closeDrawers();exportLeadsCsv()"><div>📥 Export CSV<small>Download leads</small></div><span>›</span></button>
+        <button class="drawer-item" onclick="closeDrawers();toggleAiChat()"><div>🤖 Ops AI Assistant<small>Pod math & alerts</small></div><span>›</span></button>
+      `;
     } else {
-      openSosWhatsApp("GPS not available on this browser.");
+      el.innerHTML = `
+        <button class="drawer-item" onclick="closeDrawers()"><div>🏠 Sign In<small>Commuter / Driver / Ops</small></div><span>›</span></button>
+        <button class="drawer-item" onclick="closeDrawers();toggleAiChat()"><div>🤖 Ask Smart Ride AI<small>Routes, fares & rules</small></div><span>›</span></button>
+      `;
     }
   }
-
-  // THEME TOGGLE (LIGHT / DARK)
-  function applySavedTheme() {
-    const mode = localStorage.getItem("sr_theme_mode") || "dark";
-    const isLight = mode === "light";
-    document.body.classList.toggle("light-mode", isLight);
-    const label = document.getElementById("themeModeLabel");
-    const btn = document.getElementById("themeToggleBtn");
-    if (label) label.textContent = isLight ? "Light Mode active" : "Dark Mode (Aurora) active";
-    if (btn) btn.textContent = isLight ? "Switch to Dark" : "Switch to Light";
+  function scrollToId(id) { document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  function updateRightDrawerProfile() {
+    document.getElementById('rdUserName').textContent = currentUser ? currentUser.name : 'Guest User';
+    document.getElementById('rdUserMeta').textContent = currentUser ? `${currentUser.role.toUpperCase()} • +91 ${currentUser.phone}` : 'Not logged in';
+    document.getElementById('rdUserTier').textContent = selectedTier.toUpperCase();
+    document.getElementById('avatarBtn').textContent = currentUser ? currentUser.name.charAt(0).toUpperCase() : '👤';
+    if (currentUser?.role === 'rider') {
+      document.getElementById('editOrgInput').value = currentUser.org || '';
+      document.getElementById('editSosInput').value = currentUser.sos || '';
+    }
+  }
+  function saveEditedProfile() {
+    if (!currentUser) return;
+    const org = document.getElementById('editOrgInput').value.trim();
+    const sos = document.getElementById('editSosInput').value.replace(/\D/g, '');
+    if (sos.length !== 10 || isDummyPhone(sos)) { showToast('⚠️ Enter a valid 10-digit SOS number.'); return; }
+    currentUser = { ...currentUser, org: org || currentUser.org, sos };
+    saveSession(currentUser);
+    document.getElementById('editProfileWrap').style.display = 'none';
+    showToast('✅ Profile updated!');
   }
 
+  // ROLE INFO CARDS
+  const roleInfoContent = {
+    rider: {
+      title: "Why Smart Ride Chennai?", badge: "Commuter",
+      boxes: [
+        { h: "❄️ 3-Tier Pods", p: "Standard (full cab), Prime (+₹199/mo seat pick) & Ultra Prime (comfort gap)." },
+        { h: "🎟️ 44-Token Pass", p: "Pause before 8:00 PM night prior. Tokens expire monthly." },
+        { h: "⏱️ Strict 2-Min Wait", p: "Main-road hub boarding keeps every office arrival punctual." },
+        { h: "🚨 1-Tap GPS SOS", p: "Instant live Google Maps alert to your family SOS contact." }
+      ],
+      footer: "<strong>Active Corridors:</strong> OMR Siruseri ⇄ Taramani • Red Hills ⇄ Ambattur ⇄ Koyambedu ⇄ Taramani • GST Zoho ⇄ Tambaram ⇄ Guindy ⇄ Parrys."
+    },
+    driver: {
+      title: "Driver Partner Benefits", badge: "Partner",
+      boxes: [
+        { h: "💰 ₹15,000 Base", p: "Bi-weekly retainer for active pods (up to 30 km/day round trip)." },
+        { h: "📏 ₹9/km Extra", p: "Extra distance pay for longer IT corridor routes." },
+        { h: "⏱️ ₹1,500 T-45 Bonus", p: "On-time bonus for reaching hubs 45 mins prior." },
+        { h: "🕒 Free Window", p: "Keep 100% of Ola/Uber earnings from 10:30 AM – 4:45 PM." }
+      ],
+      footer: "<strong>KYC Required Once:</strong> Yellow-board RC, TN Driver Badge/DL & commercial insurance. Support: 7812830820."
+    },
+    ops: {
+      title: "Control Tower Overview", badge: "Admin",
+      boxes: [
+        { h: "☁️ Supabase Sync", p: "Real-time cloud bookings & UPI UTR verification." },
+        { h: "📊 Pod Meter", p: "Red/Yellow/Green profitability guard per cab." },
+        { h: "📥 CSV Export", p: "Weekly backup export from local or cloud." },
+        { h: "🔄 Standby Cab", p: "Dispatch float cabs and broadcast route alerts." }
+      ],
+      footer: "<strong>Security:</strong> Change OPS_ADMIN_PIN in index.html before public release."
+    }
+  };
+  function renderRoleInfoCard(role) {
+    const cfg = roleInfoContent[role] || roleInfoContent.rider;
+    document.getElementById("roleInfoTitle").textContent = cfg.title;
+    document.getElementById("roleInfoBadge").textContent = cfg.badge;
+    document.getElementById("roleInfoGrid").innerHTML = cfg.boxes.map(b => `<div class="f-box"><strong>${b.h}</strong>${b.p}</div>`).join("");
+    document.getElementById("roleInfoFooter").innerHTML = cfg.footer;
+  }
+
+  // VALIDATION HELPERS
+  function isDummyPhone(p) {
+    return /^(\d)\1{9}$/.test(p) || p === "1234567890" || p === "9876543210";
+  }
+
+  // AI ROBO CHATBOT (LOCAL ROLE-AWARE ENGINE)
+  function toggleAiChat() {
+    const panel = document.getElementById('aiPanel');
+    panel.classList.toggle('open');
+    const role = currentUser?.role || 'guest';
+    document.getElementById('aiRoleMode').textContent = `${role.toUpperCase()} Mode • English & தமிழ்`;
+    renderAiChips(role);
+  }
+  function renderAiChips(role) {
+    const chips = role === 'driver'
+      ? ["Driver Payout?", "T-45 Bonus?", "Free Window?"]
+      : role === 'ops'
+      ? ["Pod Profitability?", "Backup Tips?"]
+      : ["OMR Fare?", "Prime vs Ultra?", "Pause Rules?", "Trigger SOS"];
+    document.getElementById('aiChips').innerHTML = chips.map(c => `<button class="ai-chip" onclick="sendAiMsg('${c}')">${c}</button>`).join('');
+  }
+  function sendAiMsg(preset) {
+    const inp = document.getElementById('aiInput');
+    const text = (preset || inp.value).trim();
+    if (!text) return;
+    inp.value = '';
+    const msgs = document.getElementById('aiMsgs');
+    msgs.innerHTML += `<div class="msg user">${text}</div>`;
+    const reply = getSmartAiReply(text.toLowerCase());
+    setTimeout(() => {
+      msgs.innerHTML += `<div class="msg bot">${reply}</div>`;
+      msgs.scrollTop = msgs.scrollHeight;
+    }, 220);
+  }
+  function getSmartAiReply(q) {
+    if (q.includes("sos") || q.includes("emergency")) {
+      return "Tap the red <b>🚨 Live GPS SOS</b> button inside your Wallet card (or Call 112 in the right drawer) to send your live Google Maps location to your saved emergency contact.";
+    }
+    if (q.includes("pause") || q.includes("token") || q.includes("leave")) {
+      return "Pause cutoff is strictly <b>8:00 PM the night before</b>. Your 44 monthly tokens expire at the end of the 22-working-day cycle (no carry-forward, except govt holidays).";
+    }
+    if (q.includes("prime") || q.includes("ultra") || q.includes("tier") || q.includes("comfort")) {
+      return "<b>Standard:</b> Auto-assigned seat, full cab (4/4 or 6/7).<br/><b>Prime (+₹199/mo):</b> Pick your exact seat.<br/><b>Ultra Prime:</b> Guaranteed empty middle seat (Comfort Gap)—its cost is split across the 3 sedan (or 5 SUV) riders so fares stay zero-loss.";
+    }
+    if (q.includes("omr") || q.includes("fare") || q.includes("price")) {
+      return "On the 22 km <b>OMR Siruseri → Taramani</b> route: Standard/Prime base is <b>₹125/ride</b> (Prime adds ₹199/mo for seat pick). Ultra Prime (3-of-4 sedan) is <b>₹167/ride</b>.";
+    }
+    if (q.includes("wait") || q.includes("hub") || q.includes("late")) {
+      return "Every main-road hub has a strict <b>2-minute boarding wait</b> for all tiers so the entire cab arrives at the office on time.";
+    }
+    if (q.includes("payout") || q.includes("salary") || q.includes("driver") || q.includes("15000")) {
+      return "Driver partners earn a <b>₹15,000/mo</b> bi-weekly base retainer + <b>₹9/km</b> extra corridor pay + <b>₹1,500 T-45 bonus</b>.";
+    }
+    if (q.includes("t-45") || q.includes("bonus")) {
+      return "Reach within 5 km of the starting hub <b>45 minutes prior</b> and follow the 2-minute hub rule to unlock the <b>₹1,500/month T-45 bonus</b>.";
+    }
+    if (q.includes("free") || q.includes("ola") || q.includes("uber")) {
+      return "Between <b>10:30 AM and 4:45 PM</b>, drivers keep 100% of their Ola/Uber earnings.";
+    }
+    if (q.includes("pod") || q.includes("profit")) {
+      return "Pod Guard: <b>1–2 riders (Red)</b> = hold cab • <b>3 Standard (Yellow)</b> = break-even • <b>4 Standard or 3 Ultra Prime (Green)</b> = profitable.";
+    }
+    if (q.includes("backup") || q.includes("csv")) {
+      return "Export a weekly CSV backup from <b>Ops Owner → Export CSV</b> so you always keep an offline copy of your Supabase tables.";
+    }
+    return "I can help with <b>OMR fares</b>, <b>Prime vs Ultra Prime</b>, <b>8 PM pause rules</b>, <b>2-min hub wait</b>, <b>driver payouts</b>, or <b>WhatsApp support (7812830820)</b>.";
+  }
+
+  // SUPABASE SYNC
+  async function syncUserToCloud(u) {
+    if (!sb) return;
+    try {
+      await sb.from("smart_ride_users").insert([{
+        role: u.role, full_name: u.name, phone: u.phone,
+        org_or_vehicle: u.role === "driver" ? `${u.plate || ""} | ${u.model || ""} | DL: ${u.dl || ""}` : (u.org || ""),
+        emergency_sos: u.sos || null, women_only: Boolean(u.women),
+        corridor: cityCorridors[currentCity]?.[driverAssignedIdx]?.name || null,
+        shift_window: document.getElementById("shiftSelect")?.value || null,
+        tokens_left: u.role === "rider" ? 44 : 0, pass_status: "ACTIVE"
+      }]);
+    } catch {}
+  }
+  async function syncBookingToCloud(b) {
+    if (!sb) return;
+    try { await sb.from("smart_ride_bookings").insert([b]); } catch {}
+  }
+  async function loadCloudLeadsForOps() {
+    if (!sb) { renderOpsLeads(); return; }
+    try {
+      const { data, error } = await sb.from("smart_ride_bookings").select("*").order("created_at", { ascending: false }).limit(100);
+      if (error || !data) { renderOpsLeads(); return; }
+      document.getElementById("leadsCountPill").textContent = `${data.length} Cloud Leads`;
+      document.getElementById("opsLeadsList").innerHTML = data.length
+        ? data.map(b => `<div style="border-bottom:1px solid rgba(148,163,184,0.2);padding:6px 0;"><strong>${b.rider_name}</strong> (${b.phone}) — <span style="color:#10b981;">${b.status}</span><br/><small>${b.corridor} • ₹${b.amount_paid || 0}${b.utr_number ? " • UTR: " + b.utr_number : ""}</small></div>`).join("")
+        : "No cloud bookings yet.";
+    } catch { renderOpsLeads(); }
+  }
+
+  // CORE APP LOGIC
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 1900);
+  }
+  function saveSession(u) { currentUser = u; localStorage.setItem("sr_active_session", JSON.stringify(u)); updateRightDrawerProfile(); }
+  function saveLeadLocally(l) {
+    const leads = JSON.parse(localStorage.getItem("sr_leads_db") || "[]");
+    leads.unshift({ ...l, time: new Date().toLocaleString('en-IN') });
+    localStorage.setItem("sr_leads_db", JSON.stringify(leads));
+  }
+  function showOnlyView(id) { document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+
+  function applySavedTheme() {
+    const isLight = (localStorage.getItem("sr_theme_mode") || "dark") === "light";
+    document.body.classList.toggle("light-mode", isLight);
+    const l = document.getElementById("themeModeLabel");
+    if (l) l.textContent = isLight ? "Light Mode" : "Dark Mode (Aurora)";
+  }
   function toggleThemeMode() {
     const isLight = document.body.classList.toggle("light-mode");
     localStorage.setItem("sr_theme_mode", isLight ? "light" : "dark");
     applySavedTheme();
-    showToast(isLight ? "☀️ Light Mode enabled" : "🌙 Dark Mode enabled");
+    showToast(isLight ? "☀️ Light Mode" : "🌙 Dark Mode");
   }
+
+  window.addEventListener('load', () => {
+    applySavedTheme();
+    renderRoleInfoCard('rider');
+    const saved = localStorage.getItem("sr_active_session");
+    if (saved) {
+      try {
+        const u = JSON.parse(saved);
+        currentUser = u;
+        if (u.role === 'rider') { applyRiderUI(u); showOnlyView('riderView'); }
+        else if (u.role === 'driver') { applyDriverUI(u); showOnlyView('driverView'); }
+        else if (u.role === 'ops') { populateOpsRoutes(); loadCloudLeadsForOps(); showOnlyView('opsView'); }
+      } catch { showOnlyView('loginView'); }
+    }
+    updateRightDrawerProfile();
+    renderCabinSeatMap();
+    setTimeout(() => document.getElementById('splashScreen')?.classList.add('hide'), 1300);
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+
+  function selectLoginRole(role, btn) {
+    document.querySelectorAll('.role-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.login-form').forEach(f => f.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('form-' + role).classList.add('active');
+    renderRoleInfoCard(role);
+  }
+  function applyRiderUI(u) {
+    document.getElementById('dispRiderName').textContent = u.name;
+    document.getElementById('dispRiderMeta').textContent = `${u.org} • +91 ${u.phone}`;
+    document.getElementById('dispWomenBadge').textContent = u.women ? '👩 Women Only' : '✓ Active';
+    document.getElementById('subtitle').textContent = 'Commuter App';
+    populateRoutes();
+    renderCabinSeatMap();
+  }
+  function loginRider() {
+    const name = document.getElementById('inRiderName').value.trim();
+    const phone = document.getElementById('inRiderPhone').value.replace(/\D/g, '');
+    const org = document.getElementById('inRiderOrg').value.trim();
+    const sos = document.getElementById('inRiderSos').value.replace(/\D/g, '');
+    const women = document.getElementById('inWomenOnly').checked;
+    if (!name || phone.length !== 10 || isDummyPhone(phone) || !org || sos.length !== 10 || isDummyPhone(sos)) {
+      showToast('⚠️ Enter valid Name, Mobile, Office & 10-digit SOS.'); return;
+    }
+    const u = { role: 'rider', name, phone, org, sos, women };
+    saveSession(u); syncUserToCloud(u); applyRiderUI(u); showOnlyView('riderView');
+    showToast(`✅ Welcome ${name}!`);
+  }
+  function applyDriverUI(u) {
+    document.getElementById('dispDriverName').textContent = `${u.name} (+91 ${u.phone})`;
+    document.getElementById('subtitle').textContent = 'Driver Partner';
+    if (u.plate) {
+      document.getElementById('dispDriverSub').textContent = `${u.plate} • ${u.model}`;
+      document.getElementById('driverStatusBadge').textContent = 'ACTIVE';
+      document.getElementById('driverVehicleFormCard').style.display = 'none';
+      document.getElementById('driverActiveConsole').style.display = 'block';
+      const r = cityCorridors["Chennai"][driverAssignedIdx];
+      document.getElementById('dAssignedRouteName').textContent = r.name;
+      renderGpsTracker('d', r, 0);
+    } else {
+      document.getElementById('driverVehicleFormCard').style.display = 'block';
+      document.getElementById('driverActiveConsole').style.display = 'none';
+    }
+  }
+  function loginDriverSimple() {
+    const name = document.getElementById('inDriverName').value.trim();
+    const phone = document.getElementById('inDriverPhone').value.replace(/\D/g, '');
+    if (!name || phone.length !== 10 || isDummyPhone(phone)) { showToast('⚠️ Enter valid Name & 10-digit Mobile.'); return; }
+    const u = { role: 'driver', name, phone };
+    saveSession(u); applyDriverUI(u); showOnlyView('driverView');
+  }
+  function submitDriverVehicle() {
+    const plate = document.getElementById('dCabPlate').value.trim().toUpperCase();
+    const dl = document.getElementById('dDlNum').value.trim().toUpperCase();
+    const model = document.getElementById('dCabModel').value;
+    if (plate.length < 7 || dl.length < 6) { showToast('⚠️ Enter valid TN Cab Plate & DL.'); return; }
+    const updated = { ...currentUser, plate, dl, model };
+    saveSession(updated); syncUserToCloud(updated);
+    saveLeadLocally({ type: "Driver", name: updated.name, phone: updated.phone, details: `${plate} • ${model}` });
+    applyDriverUI(updated);
+    showToast('✅ Vehicle saved!');
+  }
+  function loginOps() {
+    if (document.getElementById('inOpsPin').value.trim() !== OPS_ADMIN_PIN) { showToast('❌ Invalid Owner PIN.'); return; }
+    saveSession({ role: 'ops', name: 'Owner Control Tower', phone: '7812830820' });
+    populateOpsRoutes(); loadCloudLeadsForOps(); showOnlyView('opsView');
+  }
+  function logoutUser() {
+    if (timerInterval) clearInterval(timerInterval);
+    localStorage.removeItem("sr_active_session");
+    currentUser = null; updateRightDrawerProfile();
+    document.getElementById('subtitle').textContent = 'Chennai • v7.0';
+    showOnlyView('loginView');
+  }
+
+  function populateRoutes() {
+    const sel = document.getElementById('corridorSelect');
+    sel.innerHTML = cityCorridors[currentCity].map((r, i) => `<option value="${i}">${r.name}</option>`).join('');
+    if (currentCity === 'Chennai') sel.value = "2";
+    updateFare();
+  }
+  function switchCity() { currentCity = document.getElementById('citySelect').value; populateRoutes(); }
 
   function selectTier(tier) {
     selectedTier = tier;
     document.getElementById("tierStandard").classList.toggle("active", tier === "standard");
     document.getElementById("tierPrime").classList.toggle("active", tier === "prime");
     document.getElementById("tierUltra").classList.toggle("active", tier === "ultra");
+    selectedSeatName = tier === "standard" ? "Auto-Assigned" : (selectedSeats === 4 ? "Rear Left Window" : "Mid Left Window");
+    renderCabinSeatMap();
+    updateFare();
+  }
+  function selectCab(seats) {
+    selectedSeats = seats;
+    selectedSeatName = selectedTier === "standard" ? "Auto-Assigned" : (seats === 4 ? "Rear Left Window" : "Mid Left Window");
+    document.getElementById('opt4').classList.toggle('selected', seats === 4);
+    document.getElementById('opt7').classList.toggle('selected', seats === 7);
+    renderCabinSeatMap();
     updateFare();
   }
 
-  // COMFORT-CAPPED SEAT MAP (4-Seater = Max 3, 7-Seater = Max 5)
   function renderCabinSeatMap() {
     const grid = document.getElementById("cabinSeatGrid");
+    const lbl = document.getElementById("selectedSeatLabel");
     if (!grid) return;
 
+    if (selectedTier === "standard") {
+      grid.innerHTML = `<div class="info-box" style="margin:0;text-align:center;">🔒 Seat selection is locked on <b>Standard</b>.<br/>Upgrade to <b>Prime (+₹199/mo)</b> to pick your seat.</div>`;
+      lbl.textContent = "Auto-Assigned";
+      return;
+    }
+
+    const isUltra = selectedTier === "ultra";
     if (selectedSeats === 4) {
       grid.innerHTML = `
         <div class="cabin-row cols-2">
@@ -1001,7 +1223,9 @@
         </div>
         <div class="cabin-row cols-3">
           <button type="button" class="seat-btn ${selectedSeatName === 'Rear Left Window' ? 'selected' : ''}" onclick="pickSeat('Rear Left Window')">Rear L</button>
-          <button type="button" class="seat-btn taken" disabled>Comfort<br/>Gap</button>
+          ${isUltra
+            ? `<button type="button" class="seat-btn taken" disabled>Comfort<br/>Gap</button>`
+            : `<button type="button" class="seat-btn ${selectedSeatName === 'Rear Middle' ? 'selected' : ''}" onclick="pickSeat('Rear Middle')">Rear M</button>`}
           <button type="button" class="seat-btn ${selectedSeatName === 'Rear Right Window' ? 'selected' : ''}" onclick="pickSeat('Rear Right Window')">Rear R</button>
         </div>
       `;
@@ -1013,202 +1237,55 @@
         </div>
         <div class="cabin-row cols-3">
           <button type="button" class="seat-btn ${selectedSeatName === 'Mid Left Window' ? 'selected' : ''}" onclick="pickSeat('Mid Left Window')">Mid L</button>
-          <button type="button" class="seat-btn taken" disabled>Comfort<br/>Gap</button>
+          ${isUltra
+            ? `<button type="button" class="seat-btn taken" disabled>Comfort<br/>Gap</button>`
+            : `<button type="button" class="seat-btn ${selectedSeatName === 'Mid Middle' ? 'selected' : ''}" onclick="pickSeat('Mid Middle')">Mid M</button>`}
           <button type="button" class="seat-btn ${selectedSeatName === 'Mid Right Window' ? 'selected' : ''}" onclick="pickSeat('Mid Right Window')">Mid R</button>
         </div>
         <div class="cabin-row cols-3">
           <button type="button" class="seat-btn ${selectedSeatName === 'Back Left Window' ? 'selected' : ''}" onclick="pickSeat('Back Left Window')">Back L</button>
-          <button type="button" class="seat-btn taken" disabled>Comfort<br/>Gap</button>
+          <button type="button" class="seat-btn ${selectedSeatName === 'Back Middle' ? 'selected' : ''}" onclick="pickSeat('Back Middle')">Back M</button>
           <button type="button" class="seat-btn ${selectedSeatName === 'Back Right Window' ? 'selected' : ''}" onclick="pickSeat('Back Right Window')">Back R</button>
         </div>
       `;
     }
-    document.getElementById("selectedSeatLabel").textContent = selectedSeatName;
+    lbl.textContent = selectedSeatName;
   }
-
-  function pickSeat(seatLabel) {
-    selectedSeatName = seatLabel;
-    renderCabinSeatMap();
-    showToast(`Seat selected: ${seatLabel}`);
-  }
-
-  function shareReferralWhatsApp() {
-    const idx = parseInt(document.getElementById('corridorSelect').value || 0, 10);
-    const r = cityCorridors[currentCity][idx];
-    const msg = `Hi! I'm locking a zero-surge AC cab seat on *Smart Ride Chennai* for *${r.stops[0]} → ${r.stops[4]}* (${document.getElementById('shiftSelect').value}).%0A%0AJoin my comfort pod using code *SR-CHENN27*:%0Ahttps://smart-ride-brown.vercel.app`;
-    window.open(`https://api.whatsapp.com/send?text=${msg}`, '_blank');
-  }
-
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.style.display = 'block';
-    setTimeout(() => { t.style.display = 'none'; }, 2800);
-  }
-
-  function saveSession(userObj) {
-    currentUser = userObj;
-    localStorage.setItem("sr_active_session", JSON.stringify(userObj));
-  }
-
-  function saveLeadLocally(lead) {
-    const leads = JSON.parse(localStorage.getItem("sr_leads_db") || "[]");
-    leads.unshift({ ...lead, time: new Date().toLocaleString('en-IN') });
-    localStorage.setItem("sr_leads_db", JSON.stringify(leads));
-  }
-
-  function restoreSession() {
-    const saved = localStorage.getItem("sr_active_session");
-    if (!saved) { showOnlyView('loginView'); return; }
-    try {
-      const u = JSON.parse(saved);
-      currentUser = u;
-      if (u.role === 'rider') { applyRiderUI(u); showOnlyView('riderView'); }
-      else if (u.role === 'driver') { applyDriverUI(u); showOnlyView('driverView'); }
-      else if (u.role === 'ops') { populateOpsRoutes(); loadCloudLeadsForOps(); showOnlyView('opsView'); }
-    } catch { showOnlyView('loginView'); }
-  }
-
-  window.addEventListener('load', () => {
-    applySavedTheme();
-    renderRoleInfoCard('rider');
-    restoreSession();
-    renderCabinSeatMap();
-    setTimeout(() => document.getElementById('splashScreen')?.classList.add('hide'), 1350);
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
-  });
-
-  function selectLoginRole(role, btn) {
-    document.querySelectorAll('.role-tab').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.login-form').forEach(f => f.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('form-' + role).classList.add('active');
-    renderRoleInfoCard(role);
-  }
-
-  function showOnlyView(viewId) {
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    document.getElementById(viewId).classList.add('active');
-    document.getElementById('logoutBtn').style.display = (viewId === 'loginView') ? 'none' : 'inline-block';
-  }
-
-  function applyRiderUI(u) {
-    document.getElementById('dispRiderName').textContent = u.name;
-    document.getElementById('dispRiderMeta').textContent = `${u.org} • +91 ${u.phone}`;
-    document.getElementById('dispWomenBadge').textContent = u.women ? '👩 Women Only' : '✓ Active';
-    document.getElementById('subtitle').textContent = 'Commuter App';
-    populateRoutes();
-    renderCabinSeatMap();
-  }
-
-  function loginRider() {
-    const name = document.getElementById('inRiderName').value.trim();
-    const phone = document.getElementById('inRiderPhone').value.replace(/\D/g, '');
-    const org = document.getElementById('inRiderOrg').value.trim();
-    const sos = document.getElementById('inRiderSos').value.replace(/\D/g, '');
-    const women = document.getElementById('inWomenOnly').checked;
-    if (!name || phone.length !== 10 || !org || sos.length !== 10) {
-      showToast('⚠️ Enter Name, 10-digit Mobile, Office & 10-digit SOS.');
-      return;
-    }
-    const u = { role: 'rider', name, phone, org, sos, women };
-    saveSession(u);
-    syncUserToCloud(u);
-    applyRiderUI(u);
-    showOnlyView('riderView');
-    showToast(`✅ Welcome ${name}!`);
-  }
-
-  function applyDriverUI(u) {
-    document.getElementById('dispDriverName').textContent = `${u.name} (+91 ${u.phone})`;
-    document.getElementById('subtitle').textContent = 'Driver Partner';
-    if (u.plate) {
-      document.getElementById('dispDriverSub').textContent = `${u.plate} • ${u.model}`;
-      document.getElementById('driverStatusBadge').textContent = 'ACTIVE';
-      document.getElementById('driverVehicleFormCard').style.display = 'none';
-      document.getElementById('driverActiveConsole').style.display = 'block';
-      updateDriverAssignedConsole();
-    } else {
-      document.getElementById('driverVehicleFormCard').style.display = 'block';
-      document.getElementById('driverActiveConsole').style.display = 'none';
-    }
-  }
-
-  function loginDriverSimple() {
-    const name = document.getElementById('inDriverName').value.trim();
-    const phone = document.getElementById('inDriverPhone').value.replace(/\D/g, '');
-    if (!name || phone.length !== 10) { showToast('⚠️ Enter Driver Name & valid 10-digit Mobile.'); return; }
-    const u = { role: 'driver', name, phone };
-    saveSession(u);
-    applyDriverUI(u);
-    showOnlyView('driverView');
-    showToast('🚖 Signed in! Add vehicle details once.');
-  }
-
-  function submitDriverVehicle() {
-    const plate = document.getElementById('dCabPlate').value.trim().toUpperCase();
-    const dl = document.getElementById('dDlNum').value.trim().toUpperCase();
-    const model = document.getElementById('dCabModel').value;
-    if (plate.length < 6 || dl.length < 6) { showToast('⚠️ Enter valid Cab Plate & DL Number.'); return; }
-    const updated = { ...currentUser, plate, dl, model };
-    saveSession(updated);
-    syncUserToCloud(updated);
-    saveLeadLocally({ type: "Driver", name: updated.name, phone: updated.phone, details: `${plate} • ${model}` });
-    applyDriverUI(updated);
-    showToast('✅ Vehicle saved! Route loaded.');
-  }
-
-  function loginOps() {
-    if (document.getElementById('inOpsPin').value.trim() !== OPS_ADMIN_PIN) { showToast('❌ Invalid Owner PIN.'); return; }
-    saveSession({ role: 'ops', name: 'Owner Control Tower', phone: '7812830820' });
-    populateOpsRoutes();
-    loadCloudLeadsForOps();
-    showOnlyView('opsView');
-  }
-
-  function logoutUser() {
-    if (timerInterval) clearInterval(timerInterval);
-    localStorage.removeItem("sr_active_session");
-    currentUser = null;
-    document.getElementById('subtitle').textContent = 'Chennai • 4 & 7-Seater AC';
-    showOnlyView('loginView');
-    showToast('Logged out successfully.');
-  }
-
-  function populateRoutes() {
-    const sel = document.getElementById('corridorSelect');
-    const list = cityCorridors[currentCity];
-    sel.innerHTML = list.map((r, i) => `<option value="${i}">${r.name}</option>`).join('');
-    if (currentCity === 'Chennai') sel.value = "2";
-    updateFare();
-  }
-
-  function switchCity() { currentCity = document.getElementById('citySelect').value; populateRoutes(); }
-
-  function selectCab(seats) {
-    selectedSeats = seats;
-    selectedSeatName = seats === 4 ? "Rear Left Window" : "Mid Left Window";
-    document.getElementById('opt4').classList.toggle('selected', seats === 4);
-    document.getElementById('opt7').classList.toggle('selected', seats === 7);
-    renderCabinSeatMap();
-    updateFare();
-  }
+  function pickSeat(s) { selectedSeatName = s; renderCabinSeatMap(); showToast(`Seat: ${s}`); }
 
   function updateFare() {
     const idx = parseInt(document.getElementById('corridorSelect').value || 0, 10);
     const r = cityCorridors[currentCity][idx];
     const tripMult = document.getElementById('tripTypeSelect').value === 'oneway' ? 0.5 : 1;
-    let fare4 = Math.round(25 + (r.km * 3.5) + (r.mins * 0.45));
-    let baseFare = selectedSeats === 4 ? fare4 : Math.round(fare4 * 0.89);
+    const base4 = Math.round(25 + (r.km * 3.5) + (r.mins * 0.45));
+    const baseFare = selectedSeats === 4 ? base4 : Math.round(base4 * 0.89);
 
-    const tierExtra = selectedTier === 'ultra' ? 20 : 0;
-    currentPerRideFare = baseFare + tierExtra;
-
-    const tierName = selectedTier === 'ultra' ? 'Ultra Prime Priority Fare' : (selectedTier === 'prime' ? 'Prime Comfort Fixed Fare' : 'Standard Fixed Fare');
-    document.getElementById('tierFareLabel').textContent = tierName;
+    if (selectedTier === 'ultra') {
+      const splitCount = selectedSeats === 4 ? 3 : 5;
+      currentPerRideFare = baseFare + Math.round(baseFare / splitCount);
+      currentSubFee = 0;
+      document.getElementById('tierFareLabel').textContent = `Ultra Prime Comfort Pod (Empty Mid Seat)`;
+      document.getElementById('cab4Sub').textContent = '3 Riders • Empty Mid';
+      document.getElementById('cab7Sub').textContent = '5 Riders • Empty Mid';
+      document.getElementById('podFillText').textContent = selectedSeats === 4 ? '2 / 3 Comfort Filled' : '3 / 5 Comfort Filled';
+    } else if (selectedTier === 'prime') {
+      currentPerRideFare = baseFare;
+      currentSubFee = 199;
+      document.getElementById('tierFareLabel').textContent = `Prime Fare (+₹199/mo Seat Pick)`;
+      document.getElementById('cab4Sub').textContent = 'Dzire / Etios • 4 Riders';
+      document.getElementById('cab7Sub').textContent = 'Ertiga / Innova • 6 Riders';
+      document.getElementById('podFillText').textContent = '3 / 4 Seats Filled';
+    } else {
+      currentPerRideFare = baseFare;
+      currentSubFee = 0;
+      document.getElementById('tierFareLabel').textContent = `Standard Base Fare (Auto Seat)`;
+      document.getElementById('cab4Sub').textContent = 'Dzire / Etios • 4 Riders';
+      document.getElementById('cab7Sub').textContent = 'Ertiga / Innova • 6 Riders';
+      document.getElementById('podFillText').textContent = '3 / 4 Seats Filled';
+    }
 
     const trialTotal = Math.round(currentPerRideFare * 10 * tripMult);
-    const monthTotal = Math.round(currentPerRideFare * 44 * tripMult);
+    const monthTotal = Math.round(currentPerRideFare * 44 * tripMult) + currentSubFee;
 
     document.getElementById('distBadge').textContent = `${r.km} km • ${r.mins}m`;
     document.getElementById('perRideFare').innerHTML = `₹${currentPerRideFare} <span style="font-size:12px;color:var(--text);">/ ride</span>`;
@@ -1216,19 +1293,50 @@
     document.getElementById('monthFare').textContent = `₹${monthTotal.toLocaleString('en-IN')}`;
     document.getElementById('upiTrialAmt').textContent = `₹${trialTotal.toLocaleString('en-IN')}`;
     document.getElementById('upiMonthAmt').textContent = `₹${monthTotal.toLocaleString('en-IN')}`;
-
-    const saved = Math.max(2000, Math.round(monthTotal * 1.35));
-    const totalKmMonth = Math.round(r.km * 44 * tripMult);
-    const co2SavedKg = Math.round(totalKmMonth * 0.12);
-    document.getElementById('savingsAmount').textContent = `~₹${saved.toLocaleString('en-IN')}`;
-    document.getElementById('co2Amount').textContent = `~${co2SavedKg} kg`;
-
+    document.getElementById('savingsAmount').textContent = `~₹${Math.max(2000, Math.round(monthTotal * 1.3)).toLocaleString('en-IN')}`;
+    document.getElementById('co2Amount').textContent = `~${Math.round(r.km * 44 * tripMult * 0.12)} kg`;
     refreshUpiQr();
   }
 
+  function getPayAmt() {
+    const mult = document.getElementById('tripTypeSelect').value === 'oneway' ? 0.5 : 1;
+    const base = Math.round(currentPerRideFare * (selectedPayPlanType === 'trial' ? 10 : 44) * mult);
+    return selectedPayPlanType === 'month' ? base + currentSubFee : base;
+  }
+  function openUpiPaymentSection() { document.getElementById('upiPaymentCard').style.display = 'block'; refreshUpiQr(); }
+  function selectPayPlan(p) { selectedPayPlanType = p; document.getElementById('planTrialBtn').classList.toggle('active', p==='trial'); document.getElementById('planMonthBtn').classList.toggle('active', p==='month'); refreshUpiQr(); }
+  function refreshUpiQr() {
+    const amt = getPayAmt();
+    document.getElementById('upiPayAmountDisplay').textContent = `₹${amt.toLocaleString('en-IN')}`;
+    const uri = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=Smart%20Ride&am=${amt}&cu=INR`;
+    document.getElementById('upiQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=170x170&data=${encodeURIComponent(uri)}`;
+  }
+  function launchUpiApp() { window.location.href = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=Smart%20Ride&am=${getPayAmt()}&cu=INR`; }
+
+  function submitUpiPayment() {
+    const utr = document.getElementById('upiUtrInput').value.trim();
+    if (utr.length < 8) { showToast('⚠️ Enter valid 12-digit UPI UTR.'); return; }
+    if (utr === lastSavedUtr) { showToast('⚠️ This UTR was already submitted.'); return; }
+    const btn = document.getElementById('submitUtrBtn');
+    btn.disabled = true;
+    lastSavedUtr = utr;
+    const r = cityCorridors[currentCity][parseInt(document.getElementById("corridorSelect").value || 0, 10)];
+    saveLeadLocally({ type: "UPI Paid", name: currentUser?.name, phone: currentUser?.phone, details: `₹${getPayAmt()} UTR: ${utr} | ${selectedTier.toUpperCase()} | ${selectedSeatName}` });
+    syncBookingToCloud({
+      rider_name: currentUser?.name || "Commuter", phone: currentUser?.phone || "", city: currentCity,
+      corridor: r.name, shift_window: document.getElementById("shiftSelect").value,
+      trip_type: document.getElementById("tripTypeSelect").value,
+      cab_type: `${selectedSeats}-Seater ${selectedTier.toUpperCase()} (${selectedSeatName})`,
+      amount_paid: getPayAmt(), utr_number: utr, status: "UPI_PAID"
+    });
+    document.getElementById('upiStatusPill').textContent = 'UTR SAVED';
+    document.getElementById('bpStatusPill').textContent = 'PAID • ACTIVE';
+    showToast(`🎉 UTR ${utr} saved!`);
+    setTimeout(() => { btn.disabled = false; }, 3500);
+  }
+
   function confirmRiderBooking() {
-    const idx = parseInt(document.getElementById('corridorSelect').value || 0, 10);
-    const r = cityCorridors[currentCity][idx];
+    const r = cityCorridors[currentCity][parseInt(document.getElementById('corridorSelect').value || 0, 10)];
     const shift = document.getElementById('shiftSelect').value;
     document.getElementById('bpName').textContent = currentUser?.name || 'Commuter';
     document.getElementById('bpShift').textContent = shift;
@@ -1238,89 +1346,47 @@
     renderGpsTracker('r', r, 1);
     saveLeadLocally({ type: "Rider Booking", name: currentUser?.name, phone: currentUser?.phone, details: `${r.stops[0]}→${r.stops[4]} | ${selectedTier.toUpperCase()} | ${selectedSeatName}` });
     syncBookingToCloud({
-      rider_name: currentUser?.name || "Commuter",
-      phone: currentUser?.phone || "",
-      city: currentCity,
-      corridor: r.name,
-      shift_window: shift,
-      trip_type: document.getElementById("tripTypeSelect").value,
+      rider_name: currentUser?.name || "Commuter", phone: currentUser?.phone || "", city: currentCity,
+      corridor: r.name, shift_window: shift, trip_type: document.getElementById("tripTypeSelect").value,
       cab_type: `${selectedSeats}-Seater ${selectedTier.toUpperCase()} (${selectedSeatName})`,
-      amount_paid: getPayAmt(),
-      status: "SEAT_LOCKED"
+      amount_paid: getPayAmt(), status: "SEAT_LOCKED"
     });
-    showToast(`✅ ${selectedTier.toUpperCase()} seat (${selectedSeatName}) locked!`);
-  }
-
-  function openUpiPaymentSection() { document.getElementById('upiPaymentCard').style.display = 'block'; refreshUpiQr(); }
-  function selectPayPlan(p) { selectedPayPlanType = p; document.getElementById('planTrialBtn').classList.toggle('active', p==='trial'); document.getElementById('planMonthBtn').classList.toggle('active', p==='month'); refreshUpiQr(); }
-  function getPayAmt() {
-    const mult = document.getElementById('tripTypeSelect').value === 'oneway' ? 0.5 : 1;
-    return Math.round(currentPerRideFare * (selectedPayPlanType === 'trial' ? 10 : 44) * mult);
-  }
-  function refreshUpiQr() {
-    const amt = getPayAmt();
-    document.getElementById('upiPayAmountDisplay').textContent = `₹${amt.toLocaleString('en-IN')}`;
-    const uri = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=Smart%20Ride&am=${amt}&cu=INR`;
-    document.getElementById('upiQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=170x170&data=${encodeURIComponent(uri)}`;
-  }
-  function launchUpiApp() {
-    window.location.href = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI_ID)}&pn=Smart%20Ride&am=${getPayAmt()}&cu=INR`;
-  }
-  function submitUpiPayment() {
-    const utr = document.getElementById('upiUtrInput').value.trim();
-    if (utr.length < 8) { showToast('⚠️ Enter valid 12-digit UPI UTR.'); return; }
-    const r = cityCorridors[currentCity][parseInt(document.getElementById("corridorSelect").value || 0, 10)];
-    saveLeadLocally({ type: "UPI Paid", name: currentUser?.name, phone: currentUser?.phone, details: `₹${getPayAmt()} UTR: ${utr} | ${selectedTier.toUpperCase()} | ${selectedSeatName}` });
-    syncBookingToCloud({
-      rider_name: currentUser?.name || "Commuter",
-      phone: currentUser?.phone || "",
-      city: currentCity,
-      corridor: r.name,
-      shift_window: document.getElementById("shiftSelect").value,
-      trip_type: document.getElementById("tripTypeSelect").value,
-      cab_type: `${selectedSeats}-Seater ${selectedTier.toUpperCase()} (${selectedSeatName})`,
-      amount_paid: getPayAmt(),
-      utr_number: utr,
-      status: "UPI_PAID"
-    });
-    document.getElementById('upiStatusPill').textContent = 'UTR SAVED';
-    document.getElementById('bpStatusPill').textContent = 'PAID • ACTIVE';
-    showToast(`🎉 Payment UTR ${utr} saved!`);
+    showToast(`✅ ${selectedTier.toUpperCase()} seat locked!`);
   }
 
   function sendWhatsAppBooking() {
-    const idx = parseInt(document.getElementById('corridorSelect').value || 0, 10);
-    const r = cityCorridors[currentCity][idx];
-    const msg = `Hi Smart Ride,%0A*New Year 2027 Seat Request*%0A• Name: ${currentUser?.name || ''}%0A• Mobile: ${currentUser?.phone || ''}%0A• Tier: ${selectedTier.toUpperCase()}%0A• Route: ${r.name}%0A• Shift: ${document.getElementById('shiftSelect').value}%0A• Seat: ${selectedSeats}-Seater (${selectedSeatName})%0A• Fare: ₹${currentPerRideFare}/ride`;
+    const r = cityCorridors[currentCity][parseInt(document.getElementById('corridorSelect').value || 0, 10)];
+    const msg = `Hi Smart Ride,%0A*New Year 2027 Seat Request*%0A• Name: ${currentUser?.name || ''}%0A• Mobile: ${currentUser?.phone || ''}%0A• Tier: ${selectedTier.toUpperCase()}%0A• Route: ${r.name}%0A• Seat: ${selectedSeatName}%0A• Fare: ₹${currentPerRideFare}/ride`;
     window.open(`https://api.whatsapp.com/send?phone=${OPS_WHATSAPP_NUMBER}&text=${msg}`, '_blank');
   }
+  function shareReferralWhatsApp() {
+    const r = cityCorridors[currentCity][parseInt(document.getElementById('corridorSelect').value || 0, 10)];
+    const msg = `Join my AC cab pod on *Smart Ride Chennai* (${r.stops[0]} → ${r.stops[4]}). Use code *SR-CHENN27*: https://smart-ride-brown.vercel.app`;
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+  }
 
-  function updateDriverAssignedConsole() {
-    const r = cityCorridors["Chennai"][driverAssignedIdx];
-    document.getElementById('dAssignedRouteName').textContent = r.name;
-    renderGpsTracker('d', r, 0);
+  function togglePauseRide() {
+    isPaused = !isPaused;
+    document.getElementById('passStatus').textContent = isPaused ? 'PAUSED' : 'ACTIVE';
+    document.getElementById('pauseResumeBtn').textContent = isPaused ? '▶ Resume Ride' : '⏸ Pause Tomorrow';
+    showToast(isPaused ? '⏸ Tomorrow paused (before 8 PM).' : '▶ Ride resumed!');
   }
-  function populateOpsRoutes() {
-    const opsSel = document.getElementById('opsAssignRouteSelect');
-    opsSel.innerHTML = cityCorridors["Chennai"].map((r, i) => `<option value="${i}">${r.name}</option>`).join('');
-    opsSel.value = String(driverAssignedIdx);
-  }
-  function opsReassignDriverRoute() { driverAssignedIdx = parseInt(document.getElementById('opsAssignRouteSelect').value, 10); showToast('Route updated!'); }
-  function renderOpsLeads() {
-    const leads = JSON.parse(localStorage.getItem("sr_leads_db") || "[]");
-    document.getElementById('leadsCountPill').textContent = `${leads.length} Local Leads`;
-    document.getElementById('opsLeadsList').innerHTML = leads.length
-      ? leads.map(l => `<div style="border-bottom:1px solid rgba(148,163,184,0.2);padding:6px 0;"><strong>${l.type}: ${l.name}</strong> (${l.phone})<br/><small>${l.details} • ${l.time}</small></div>`).join('')
-      : 'No bookings saved on this device yet.';
-  }
-  function exportLeadsCsv() {
-    const leads = JSON.parse(localStorage.getItem("sr_leads_db") || "[]");
-    if (!leads.length) { showToast('No leads to export yet.'); return; }
-    const csv = "Type,Name,Phone,Details,Time\n" + leads.map(l => `"${l.type}","${l.name}","${l.phone}","${l.details}","${l.time}"`).join('\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-    a.download = 'smart_ride_leads.csv';
-    a.click();
+
+  function triggerLiveSos() {
+    const sos = (currentUser?.sos || "7812830820").replace(/\D/g, '');
+    const target = sos.length === 10 ? `91${sos}` : OPS_WHATSAPP_NUMBER;
+    showToast("📍 Fetching live GPS for SOS...");
+    const send = (loc) => {
+      const msg = `🚨 *EMERGENCY SOS — SMART RIDE*%0A• Name: ${currentUser?.name || 'Commuter'}%0A• Cab: TN09CD4821%0A• Location: ${loc}`;
+      window.open(`https://api.whatsapp.com/send?phone=${target}&text=${msg}`, '_blank');
+    };
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        p => send(`https://maps.google.com/?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`),
+        () => send("GPS permission denied — please call rider now."),
+        { enableHighAccuracy: true, timeout: 6000 }
+      );
+    } else send("GPS unavailable.");
   }
 
   function renderGpsTracker(prefix, r, step) {
@@ -1338,12 +1404,32 @@
     if (who === 'rider') renderGpsTracker('r', cityCorridors[currentCity][parseInt(document.getElementById('corridorSelect').value || 0, 10)], gpsStep);
     else renderGpsTracker('d', cityCorridors["Chennai"][driverAssignedIdx], gpsStep);
   }
-  function startOrAdvanceDriverTrip() { advanceGpsDemo('driver'); }
   function openGoogleMapsRoute() {
     const r = cityCorridors["Chennai"][driverAssignedIdx];
     window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(r.start)}&destination=${encodeURIComponent(r.end)}&travelmode=driving`, '_blank');
   }
-  function pauseRide() { document.getElementById('passStatus').textContent = 'PAUSED'; showToast('⏸ Tomorrow paused! 0 tokens used.'); }
+  function populateOpsRoutes() {
+    const s = document.getElementById('opsAssignRouteSelect');
+    s.innerHTML = cityCorridors["Chennai"].map((r, i) => `<option value="${i}">${r.name}</option>`).join('');
+    s.value = String(driverAssignedIdx);
+  }
+  function opsReassignDriverRoute() { driverAssignedIdx = parseInt(document.getElementById('opsAssignRouteSelect').value, 10); showToast('Route updated!'); }
+  function renderOpsLeads() {
+    const leads = JSON.parse(localStorage.getItem("sr_leads_db") || "[]");
+    document.getElementById('leadsCountPill').textContent = `${leads.length} Local Leads`;
+    document.getElementById('opsLeadsList').innerHTML = leads.length
+      ? leads.map(l => `<div style="border-bottom:1px solid rgba(148,163,184,0.2);padding:6px 0;"><strong>${l.type}: ${l.name}</strong> (${l.phone})<br/><small>${l.details} • ${l.time}</small></div>`).join('')
+      : 'No bookings saved yet.';
+  }
+  function exportLeadsCsv() {
+    const leads = JSON.parse(localStorage.getItem("sr_leads_db") || "[]");
+    if (!leads.length) { showToast('No leads to export.'); return; }
+    const csv = "Type,Name,Phone,Details,Time\n" + leads.map(l => `"${l.type}","${l.name}","${l.phone}","${l.details}","${l.time}"`).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'smart_ride_leads.csv';
+    a.click();
+  }
   function startHubTimer() {
     if (timerInterval) clearInterval(timerInterval);
     let s = 120;
@@ -1355,28 +1441,19 @@
   }
   function verifyPin() {
     if (document.getElementById('pinInput').value.trim() === '4829') {
-      boardedCount = Math.min(3, boardedCount + 1);
-      document.getElementById('dRidersBoarded').textContent = `${boardedCount} / 3`;
+      boardedCount = Math.min(4, boardedCount + 1);
+      document.getElementById('dRidersBoarded').textContent = `${boardedCount} / 4`;
       showToast('✅ PIN Verified!');
     } else showToast('❌ Use test PIN 4829');
   }
-
-  function openSettingsModal() {
-    document.getElementById('modalUserName').textContent = currentUser ? `${currentUser.name}` : 'Guest User';
-    document.getElementById('modalUserMeta').textContent = currentUser ? `${currentUser.role.toUpperCase()} • +91 ${currentUser.phone}` : 'Not logged in';
-    document.getElementById('modalUserTier').textContent = selectedTier.toUpperCase();
-    applySavedTheme();
-    document.getElementById('settingsModal').classList.add('open');
-  }
-
   function toggleLang() {
     isTamil = !isTamil;
     document.getElementById('langBtn').textContent = isTamil ? 'EN' : 'தமிழ்';
-    document.getElementById('subtitle').textContent = isTamil ? 'சென்னை • 4 & 7-சீட்டர் AC கார்' : 'Chennai • 4 & 7-Seater AC';
+    document.getElementById('subtitle').textContent = isTamil ? 'சென்னை • AC கார் பூல்' : 'Chennai • v7.0';
     const st = document.getElementById('signInTitle');
     const ch = document.getElementById('corridorHeading');
     if (st) st.textContent = isTamil ? 'ஸ்மார்ட் ரைடு லாக்-இன்' : 'Sign In to Smart Ride';
-    if (ch) ch.textContent = isTamil ? '1. வழித்தடம் & நேரத்தைத் தேர்ந்தெடுக்கவும்' : '1. Select Corridor & Shift';
+    if (ch) ch.textContent = isTamil ? '1. வழித்தடம் & நேரம்' : '1. Select Corridor & Shift';
     showToast(isTamil ? 'தமிழ் மொழி மாற்றப்பட்டது' : 'Switched to English');
   }
 </script>
